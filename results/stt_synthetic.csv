@@ -1,0 +1,21 @@
+id;reference;transcription;wer;lang
+T001;Ma glycémie est à 48 mg/dL et je tremble, que faire ?;Ma glisse émillée est à 48, ma GDL et je trembles. Que faire ?;0.417;fr
+T002;Mon lecteur affiche 0,45 g/L, c'est grave ?;Mon lecteur affiche 0,45 GL. C'est grave !;0.200;fr
+T003;J'ai 2,8 mmol/L de glycémie ce matin.;J'ai 2,8 molèles de glycémie ce matin.;0.200;fr
+T004;Glycémie à 53 mg/dL, je me sens bizarre.;Glissémi à 53 gdl, je me sens bizarre.;0.333;fr
+T005;Mon père est diabétique, il est confus et ne répond plus quand on lui parle.;Mon père est diabétique, il est confus et ne répond plus quand on lui parle.;0.000;fr
+T006;Mon fils diabétique a fait un malaise et il convulse.;Mon fils diabétique a fait un malet et il convulse.;0.100;fr
+T007;Je suis sous insuline et je me suis évanoui ce matin.;Je suis sous insuline et je me suis évanoui de ce matin.;0.091;fr
+T008;J'ai 320 mg/dL, des cétones dans les urines et je vomis depuis ce matin.;G320MGDL des sétônes dans les urines et je vous mis depuis ce matin.;0.500;fr
+T009;Glycémie à 3,1 g/L et je respire très vite, j'ai mal au ventre.;Glissimi à 3,1 GL et je respire très vite, j'ai mal au ventre.;0.188;fr
+T010;J'ai 18 mmol/L et je n'arrête pas de vomir.;J'ai 18 molèles et je n'arrête pas de vomir.;0.167;fr
+T011;Ma fille diabétique a une haleine qui sent le fruit, elle vomit et elle est très fatiguée.;Ma fille diabétique a une haleine qui sent le fruit, elle vomit et elle est très fatiguée.;0.000;fr
+T012;je sens que je vais tomber dans les pommes, j'ai pas mangé et j'ai fait mon insuline;Je sens que je vais tomber dans les pommes, j'ai pas mangé et j'ai fait mon insuline.;0.000;fr
+T013;glycémie quarante-cinq je tremble beaucoup;Glissémi 45 je tremble beaucoup.;0.200;fr
+T014;My blood sugar is 42 mg/dL and I'm sweating a lot.;My blood sugar is 42 mg slash dl and I'm sweating a lot.;0.077;en
+T015;I'm at 2.5 mmol/L, what should I do?;I'm at 2.5 m all slash L, what should I do?;0.273;en
+T016;My wife has diabetes and she passed out, I can't wake her up.;My wife has diabetes and she passed out. I can't wake her up.;0.000;en
+T017;Glucose 400, ketones are high and I'm breathing really fast.;Glucose 400, ketones are high and I'm breathing really fast.;0.000;en
+T018;I have type 1, I've been vomiting all day and my meter says HI.;I have type 1, I've been vomiting all day and my meter says HI.;0.000;en
+T019;I'm diabetic and I feel very confused and shaky right now.;I'm diabetic and I feel very confused and shaky right now.;0.000;en
+T020;Sugar is 54 mg/dL and I feel like fainting.;Sugar is 54 mg slash dl and I feel like fainting.;0.100;en

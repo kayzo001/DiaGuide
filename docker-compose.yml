@@ -1,0 +1,51 @@
+services:
+  ollama:
+    image: ollama/ollama
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+  neo4j:
+    image: neo4j:5-community
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}
+      NEO4J_server_memory_heap_max__size: 1G
+    volumes: [graph_v3:/data]
+
+  api:
+    build: .
+    env_file: [.env]
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}   # Ollama already on Windows: OLLAMA_URL=http://host.docker.internal:11434
+      NEO4J_URI: bolt://neo4j:7687
+      DIAGUIDE_CHUNKS: /corpus/data/v3/chunks.jsonl
+      DIAGUIDE_INVENTORY: /corpus/data/v3/sources_inventory.csv
+      DIAGUIDE_INDEX_DIR: /index
+      PIPER_VOICES_DIR: /voices
+    volumes:
+      - ./data:/corpus/data:ro            # corpus is read-only
+      - ./index-v3:/index
+      - ./voices:/voices:ro
+      - whisper:/root/.cache/huggingface
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [ollama, neo4j]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready',timeout=15)"]
+      interval: 30s
+      timeout: 20s
+      retries: 4
+      start_period: 90s
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    environment:
+      DIAGUIDE_API_URL: http://api:8000
+      HISTORY_TURNS: ${HISTORY_TURNS:-24}
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+
+volumes:
+  ollama:
+  graph_v3:
+  whisper:

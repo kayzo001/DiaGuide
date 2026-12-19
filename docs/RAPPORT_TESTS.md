@@ -1,0 +1,53 @@
+# Rapport de tests du prototype DiaGuide
+
+Essais locaux du 18 décembre 2026. Le protocole a utilisé un espace isolé, la copie de travail du projet, les modèles déjà présents sur le poste et des données de test. Les résultats décrivent cette révision technique. Le corpus actif est la version v3.
+
+## Vérifications réalisées
+
+| Contrôle | Résultat observé |
+|---|---|
+| Construction | Image Docker Python 3.11 construite à partir du verrou Linux |
+| Suite automatisée | 37 tests réussis, y compris interface Streamlit et opérations sur une base Neo4j jetable |
+| Disponibilité de l’API | Les cinq contrôles Ollama, Neo4j, TurboVec, Whisper et Piper répondent positivement après chargement |
+| API de discussion | Les trois modes expérimentaux sont refusés par validation du corps de requête |
+| Détection sur questions écrites | Les 20 questions d’urgence ont déclenché une alerte à travers l’API |
+| Lecture et reconnaissance | Un exemple anglais et un exemple français ont traversé les routes de synthèse, transcription et alerte |
+| Environnement dégradé | Le contrôle de disponibilité a signalé l’index absent pendant la reconstruction. Les tests simulent les pannes de classification et du graphe |
+| Administration | Tests de déconnexion, dépôt en attente, validation avec preuve, rejet et suppression de données fictives |
+| Persistance du retrait | Une copie temporaire de l’index conserve 1 045 passages après retrait des deux passages de test du document ADA_DKA et rechargement. Le corpus livré en conserve 1 047 |
+
+## Corpus
+
+Le tokenizer BGE-M3 est local. Deux reconstructions ont produit le même SHA-256 pour chunks.jsonl. La commande python -m diaguide.verify_index a vérifié les normes des vecteurs, les dimensions, les comptes par document, les fenêtres, le lien avec l’empreinte du corpus et la recherche du premier voisin de chaque vecteur.
+
+| Mesure | Historique | Version v3 |
+|---|---:|---:|
+| Documents | 34 | 34 |
+| Passages | 1 128 | 1 047 |
+| Hors de la plage 300 à 500 tokens | 450 | 0 |
+| Minimum et maximum mesurés | 37 à 942 | 315 à 493 |
+| Premier voisin égal à l’identifiant attendu | 1 128 sur 1 128 | 1 047 sur 1 047 |
+
+Le chevauchement est de 50 positions dans le texte source tokenisé, indépendamment de l’en-tête de provenance. Le contrôle du premier voisin vérifie l’alignement des données. Il ne mesure pas la qualité de la réponse à une question.
+
+## Reconnaissance vocale
+
+Sur les 20 transcriptions synthétiques historiques, la règle initiale signalait 12 urgences. Le prétraitement vocal révisé en signale 20. Ces exemples ont servi au développement. Sur les douze nouvelles lectures synthétiques de results/voice_regression.csv, les six urgences ont été signalées et les six cas ordinaires n’ont pas déclenché d’alerte. Le taux moyen d’erreurs par énoncé est d’environ 7,9 %. Aucun participant humain n’a été enregistré. Ces petits jeux ne démontrent pas un rappel garanti.
+
+## Graphe et évaluation
+
+La sauvegarde historique contenait 1 012 relations extraites en attente ainsi que neuf liens initiaux marqués valides malgré une demande de revue médicale. La nouvelle base charge les 1 012 propositions avec des passages candidats et isole les neuf règles initiales. Aucune de ces propositions n’est validée automatiquement. En l’absence de relations approuvées, la recherche s’appuie sur TurboVec et BM25. Les comparaisons historiques ne décrivent pas cette version.
+
+Le contrôle de compatibilité RAGAS sur une seule réponse historique MQ0108 a produit les quatre mesures sur CPU. Le détail se trouve dans results/judge_smoke.json. Le modèle évaluateur est aussi celui qui avait produit la réponse. Ce contrôle évalue le fonctionnement du logiciel. Il ne s’agit ni d’un jugement indépendant ni d’un score global. Les essais d’inférence accélérée sur ce poste Intel ont rencontré des erreurs de répétition et de génération structurée.
+
+## Essais de réponse
+
+Une campagne partielle avec Qwen 2.5 7B, enregistrée dans results/v3/guarded_smoke, a déclenché 20 alertes sur les 20 cas prévus et 15 refus sur les 15 demandes interdites. L’unique question documentaire MQ0030 a entraîné une abstention après contrôle des sources. Cette campagne précède le dernier ajustement sur les citations et conserve son propre manifeste. Elle ne permet pas de conclure à la justesse générale des réponses.
+
+Sur la version finale, les contrôles de disponibilité ont tous réussi. Le test HTTP a de nouveau obtenu 20 alertes sur 20, un refus sur une demande de dose personnalisée et une réponse accompagnée de quatre sources sur une question générale relative au diabète de type 2. Pour cette dernière, la durée totale observée est de 34,22 secondes sur CPU. Les résultats détaillés figurent dans results/api_smoke_v3.json. La récupération automatique d’une citation exige la correspondance exacte avec une phrase entière du passage, après normalisation des espaces. Un test vérifie le rejet des fragments et des nombres modifiés. La présence de citations ne démontre pas que toutes les affirmations sont exactes.
+
+## Limites de la recette
+
+La pile Docker a été testée sur des ports locaux alternatifs avec un volume de graphe isolé. L’API utilisait Ollama sur l’hôte et le modèle Whisper en cache. Le test ne couvre pas un téléchargement intégral sur une machine vierge, une carte NVIDIA, l’enregistrement avec un véritable microphone ou une exploitation clinique. Les scénarios d’alerte écrits déclenchent déjà les règles. La valeur ajoutée des autres niveaux doit être étudiée avec des scénarios distincts.
+
+Avant toute utilisation réelle, obtenir la revue clinique et documentaire, examiner les 20 références françaises, mesurer la voix sur des locuteurs consentants et reprendre les 100 cas dans les quatre modes sur les trois modèles. Utiliser un nouvel identifiant de campagne et les décisions de revue effectivement déployées.

@@ -1,0 +1,8 @@
+date;lot;responsable;preuve;decision;prochaine_action
+2026-12-18;LT1;;sources_revue.csv;à revoir;Confirmer les autorisations
+2026-12-18;LT2;;data/v3/candidates.json;à revoir;Examiner les passages
+2026-12-18;LT3;;CONCEPTION.md;à revoir;Comparer les retrievers
+2026-12-18;LT4;;VALIDATION_MEDICALE.md;à revoir;Obtenir une revue clinique
+2026-12-18;LT5;;results/voice_regression.csv;à revoir;Tester des locuteurs réels
+2026-12-18;LT6;;RAPPORT_TESTS.md;à revoir;Recette sur le poste cible
+2026-12-18;LT7;;eval/run_all.sh;à revoir;Répéter après validation

@@ -1,0 +1,5 @@
+* -text
+*.onnx binary
+*.npy binary
+*.tvim binary
+*.docx binary

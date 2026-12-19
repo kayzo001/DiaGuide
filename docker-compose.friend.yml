@@ -1,0 +1,34 @@
+# Batch jobs (graph extraction + Module 7 evaluation) on another PC with an NVIDIA GPU.
+# Usage: see FRIEND_RUN.md. Everything stays inside Docker; results are written to ./results and ./backup.
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: [ollama:/root/.ollama]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+      NEO4J_server_memory_heap_max__size: 1G
+    volumes: [batch_graph_v3:/data]
+
+  jobs:
+    build: .
+    working_dir: /app
+    volumes: [".:/app"]          # code, corpus, index, testset and results from the zip
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+      NEO4J_URI: bolt://neo4j:7687
+      PYTHONIOENCODING: utf-8
+      LLM_NUM_GPU: "-1"
+      EMBED_NUM_GPU: "-1"
+    depends_on: [ollama, neo4j]
+
+volumes:
+  ollama:
+  batch_graph_v3:

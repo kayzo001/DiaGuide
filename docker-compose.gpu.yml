@@ -1,0 +1,11 @@
+# Add on top of docker-compose.yml when the PC has an NVIDIA GPU (start.ps1 does it automatically).
+services:
+  api:
+    environment:
+      LLM_NUM_GPU: "-1"
+      EMBED_NUM_GPU: "-1"
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
