@@ -194,6 +194,108 @@ def prompt_passages(passages,question):
     return [pairs[i] for i in chosen]
 
 
+# Extra lexical cues for ranking explanations within already retrieved sources.
+# They never change the question or become claims in the answer.
+_CUES = (
+    ("lesion", "lesions", "plaie", "plaies", "blessure", "wound", "wounds", "sore", "sores", "injury"),
+    ("cicatrisation", "cicatriser", "cicatrisent", "guerison", "heal", "healing", "heals"),
+    ("inapercu", "inapercue", "unnoticed", "asymptomatique", "no symptoms",
+     "do not have symptoms", "sans symptomes", "not feel", "lose feeling", "insensitive", "insensibilite"),
+    ("vaisseaux", "vessels", "vasculaire", "vascular"),
+    ("filtrer", "filtration", "filter", "filtering"),
+    ("douleur", "douleurs", "pain", "painful"),
+    ("infection", "infections", "infected", "infectee"),
+)
+_LINKERS = set("why can could might does go person personne passer elle elles ils il peut how quels".split())
+_EXCEPTION = re.compile(
+    r"\b(?:unless|except\w*|contraind\w*|sauf|cependant|contre.indic\w*|warning|caution|"
+    r"precaution\w*|however|attention|pregnan\w*|grossesse|only if|seulement si)\b"
+)
+_LIMIT = re.compile(
+    r"\b(?:"
+    r"should|must|recommand\w*|recommend\w*|avoid|eviter|doit|doivent|(?<!know )if|si|"
+    r"treatment|traitement|prescri\w*|dos\w*|en cas de)\b|[<>≤≥]"
+)
+_SPECIAL = re.compile(
+    r"\b(?:age\w*|adult\w*|elderly|older|je|mon|mes|ma|my|i|nous|our|"
+    r"diagnos\w*|depist\w*|screen\w*|emergen\w*|urgen\w*|guideline\w*|"
+    r"seuil\w*|threshold\w*|dosage\w*|dialys\w*|fasting|jeune|ramadan|"
+    r"contradi\w*|conflit\w*|conflict\w*|conseill\w*|but|mais|not|pas|jamais|never|when|quand|during|pendant|type)\b"
+)
+
+
+def reasoning_pairs(passages, question, baseline):
+    """Choose complete explanatory paragraphs. None keeps the usual prompt."""
+    q = normalize(question)
+    if (not re.match(r"^(?:pourquoi|comment|how|why|explain|explique)\b", q)
+            or _SENSITIVE.search(q) or _LIMIT.search(q) or _SPECIAL.search(q) or _EXCEPTION.search(q)
+            or terminology.mentions(question) or len(passages) < 2):
+        return None
+    groups = []
+    query_words = words(q)
+    for group in concepts(question):
+        if len(group) == 1 and group[0] in _LINKERS:
+            continue
+        cues = next((c for c in _CUES if any(" "+t+" " in query_words for t in set(group).intersection(c))), ())
+        groups.append(set(group).union(cues))
+    if len(groups) < 2:
+        return None
+
+    def hits(block):
+        text = words(block)
+        return {i for i, terms in enumerate(groups) if any(" "+t+" " in text for t in terms)}
+
+    candidates = []
+    needed = set()
+    for p in passages:
+        blocks = sections(re.sub(r"(?<=[a-z]) *\n\s*\n(?=[a-z])", " ", p["texte"]))
+        found = hits(p["texte"])
+        needed.update(found)
+        if not found:
+            continue
+        # Retain qualifying passages intact, even if another document scores higher.
+        protected = bool(_EXCEPTION.search(normalize(p["texte"])))
+        if protected:
+            candidates.append((p, p, found, True))
+            continue
+        paragraphs = []
+        covered = set()
+        for i, block in enumerate(blocks):
+            matched = hits(block)
+            if (not matched or not block.endswith((".", "!")) or _LIMIT.search(normalize(block)) or
+                    block.startswith(("-", "•", "*", "#")) or not block[0].isupper() or
+                    (i and blocks[i-1].endswith(":"))):
+                continue
+            paragraphs.append((i, matched))
+        chosen = []
+        while paragraphs and covered != found:
+            i, matched = max(paragraphs, key=lambda item: (len(item[1]-covered), len(item[1])))
+            if matched <= covered:
+                break
+            chosen.append(i)
+            covered.update(matched)
+        if covered:
+            excerpt = "\n\n[…]\n\n".join(blocks[i] for i in sorted(chosen))
+            candidates.append((p, dict(p, texte=excerpt), covered, False))
+
+    if len(candidates) < 2 or len(needed) < max(2, len(groups)*0.6):
+        return None
+    chosen, covered = [], set()
+    while candidates and (needed != covered or len(chosen) < 2):
+        best = max(candidates, key=lambda item: (len(item[2]-covered), len(item[2])))
+        if len(best[2]) < 2 or (len(chosen) >= 2 and best[2] <= covered):
+            return None
+        chosen.append(best)
+        candidates.remove(best)
+        covered.update(best[2])
+    chosen.extend(item for item in candidates if item[3])
+    if covered != needed or len(chosen) > 3:
+        return None
+    if sum(len(item[1]["texte"]) for item in chosen) > 0.8 * sum(len(t["texte"]) for _, t in baseline):
+        return None
+    return [(p, excerpt) for p, excerpt, _, _ in chosen]
+
+
 def headings(p):
     for block in sections(p["texte"]):
         title=block.strip("# *")

@@ -63,13 +63,22 @@ def verification_vectors(claims, sources):
     return fresh[:len(claims)] + vectors
 
 
+def _compute_options(gpu):
+    if gpu < 0:
+        return {}
+    options = {"num_gpu": gpu}
+    if gpu == 0 and config.CPU_THREADS > 0:
+        options["num_thread"] = config.CPU_THREADS
+    return options
+
+
 def embed(texts: list[str], model: str | None = None) -> tuple[list[list[float]], int]:
     """Returns (vectors, prompt_eval_count)."""
     if len(texts)>16:
         groups = [embed(texts[i:i+16],model) for i in range(0,len(texts),16)]
         return [v for group,_ in groups for v in group], sum(n for _,n in groups)
     r = requests.post(f"{config.OLLAMA_URL}/api/embed", json={"model": model or config.EMBED_MODEL, "input": texts,
-                      "truncate": False, **({"options": {"num_gpu": config.EMBED_NUM_GPU}} if config.EMBED_NUM_GPU >= 0 else {})}, timeout=300)
+                      "truncate": False, "options": _compute_options(config.EMBED_NUM_GPU)}, timeout=300)
     r.raise_for_status()
     d = r.json()
     return d["embeddings"], d.get("prompt_eval_count", 0)
@@ -82,7 +91,7 @@ def chat(messages: list[dict], model: str | None = None, json_mode: bool = False
         "stream": False,
         "options": {"temperature": config.LLM_TEMPERATURE if temperature is None else temperature,
                     "num_ctx": config.LLM_NUM_CTX, "seed": 42,
-                    **({"num_gpu": config.LLM_NUM_GPU} if config.LLM_NUM_GPU >= 0 else {})},
+                    **_compute_options(config.LLM_NUM_GPU)},
     }
     body["options"]["num_predict"] = 128 if json_mode else 512
     if schema is not None:

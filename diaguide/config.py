@@ -30,6 +30,9 @@ EMBED_MODEL = _env("EMBED_MODEL", "bge-m3")
 EMBED_NUM_GPU = int(_env("EMBED_NUM_GPU", "0"))
 # llama3.1:8b on the Arc iGPU loops / misclassifies (checked 2026-12-11); set 0 to run the LLM on CPU. -1 lets Ollama choose.
 LLM_NUM_GPU = int(_env("LLM_NUM_GPU", "0"))
+# Leave CPU capacity for Docker, Neo4j and the UI on eight-thread laptops.
+# Zero delegates scheduling to Ollama. GPU requests retain Ollama defaults.
+CPU_THREADS = _env("DIAGUIDE_CPU_THREADS", 6 if os.cpu_count() == 8 else 0, int)
 LLM_TEMPERATURE = _env("LLM_TEMPERATURE", 0.0, float)  # RG 32
 LLM_NUM_CTX = _env("LLM_NUM_CTX", 8192, int)
 
