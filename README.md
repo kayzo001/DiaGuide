@@ -1,40 +1,48 @@
-# DiaGuide · Prototype universitaire
+# DiaGuide
 
-DiaGuide cherche des informations sur le diabète dans un corpus bilingue. La version actuelle utilise **Streamlit**, FastAPI, Ollama et Neo4j. Les règles d’urgence, les réponses et les relations médicales attendent une validation humaine. Utiliser uniquement des scénarios fictifs pour les essais.
+DiaGuide permet de poser des questions sur le diabète en français ou en anglais, par écrit ou à la voix. Les réponses s’appuient sur 34 documents et renvoient aux sources consultées. L’application fonctionne sur votre ordinateur avec Streamlit, FastAPI, Ollama et Neo4j.
 
-## Installation pour les contributeurs
+> **Prototype universitaire en attente de validation clinique.** Utilisez des scénarios fictifs. Ne vous servez pas des réponses pour établir un diagnostic, modifier un traitement ou gérer une urgence.
 
-1. Acceptez l’invitation GitHub puis installez Git et Docker Desktop avec les conteneurs Linux.
-2. Ouvrez PowerShell dans un dossier de travail et lancez ces commandes.
+## Démarrage rapide sous Windows
+
+Installez [Docker Desktop](https://www.docker.com/products/docker-desktop/) et démarrez-le en mode conteneurs Linux. Prévoyez une connexion Internet et plusieurs gigaoctets d’espace libre pour le premier démarrage. Une carte graphique NVIDIA est facultative. Sur processeur, les réponses peuvent prendre plus d’une minute.
+
+### 1. Télécharger le projet
+
+Sur GitHub, choisissez **Code → Download ZIP**, puis extrayez toute l’archive dans un dossier. Si vous utilisez Git, vous pouvez aussi ouvrir PowerShell et exécuter cette commande.
 
 ```powershell
 git clone https://github.com/kayzo001/DiaGuide.git
-cd DiaGuide
-.\Lancer_DiaGuide.cmd
 ```
 
-3. Choisissez votre propre mot de passe administrateur (10 caractères minimum). Les images Docker et les modèles Ollama et Whisper nécessitent plusieurs Go et une connexion Internet au premier démarrage.
-4. Ouvrez [DiaGuide](http://localhost:8501) puis essayez « Quels sont les symptômes du diabète de type 2 ? ». Consultez [le guide de démarrage](START.md) en cas de conflit de ports.
+### 2. Lancer l’application
 
-Le dépôt contient les 34 documents traités, les index et les voix locales. Chaque poste reconstruit sa propre base Neo4j. Les avis cliniques restent en attente. Réservez les documents à l’équipe universitaire et vérifiez les conditions de chaque source dans [l’inventaire](data/v3/sources_inventory.csv) avant toute redistribution.
+1. Ouvrez le dossier qui contient `docker-compose.yml` et double-cliquez sur **Lancer_DiaGuide.cmd**.
+2. À la demande du programme, choisissez un mot de passe administrateur de 10 caractères minimum. Le script crée le fichier local `.env`, prépare Neo4j et télécharge les modèles nécessaires.
+3. Attendez le message de démarrage, puis ouvrez **[DiaGuide dans votre navigateur](http://localhost:8501)**.
 
-Pour contribuer, créez une branche avec `git switch -c ma-modification`, vérifiez les fichiers avec `git status`, puis ouvrez une pull request. Gardez les identifiants, conversations, enregistrements et sauvegardes hors du dépôt.
+Conservez le fichier `.env` sur votre ordinateur. Ne partagez ni ce fichier, ni vos conversations, ni vos enregistrements.
 
-## Démarrage
+### 3. Poser une question
 
-Sous Windows, démarrer Docker Desktop et double-cliquer sur **Lancer_DiaGuide.cmd**. On peut aussi utiliser PowerShell depuis la racine du projet
+Essayez « Quels sont les symptômes du diabète de type 2 ? », puis « Et chez les adultes ? ». Consultez les sources sous la réponse. Pour utiliser la voix, autorisez l’accès au microphone et vérifiez la transcription avant l’envoi.
 
-~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\start.ps1
-~~~
+## Arrêter et relancer DiaGuide
 
-Le premier démarrage prépare les modèles et demande un mot de passe administrateur. Conserver le fichier local .env. Les démarrages suivants réutilisent les volumes. L’interface est disponible sur [localhost:8501](http://localhost:8501). Consulter [la disponibilité technique](http://localhost:8000/ready) et [le contrat de l’API](http://localhost:8000/docs). Arrêter avec la commande suivante.
+Pour arrêter les services, ouvrez PowerShell dans le dossier du projet et exécutez la commande suivante.
 
-~~~powershell
+```powershell
 docker compose down
-~~~
+```
 
-## État des données
+Pour relancer l’application, démarrez Docker Desktop et double-cliquez de nouveau sur **Lancer_DiaGuide.cmd**. Les modèles et la base locale sont conservés dans les volumes Docker.
+
+Si la page ne s’ouvre pas, vérifiez [l’état des services](http://localhost:8000/ready) et consultez le [guide de démarrage](START.md), notamment en cas de conflit avec une autre installation d’Ollama. La [documentation de l’API](http://localhost:8000/docs) est disponible une fois les services démarrés.
+
+## Données et conditions d’utilisation
+
+Les documents ont des conditions de réutilisation différentes. Consultez [l’inventaire des sources](data/v3/sources_inventory.csv) avant toute redistribution.
 
 | Élément actif | Rôle |
 |---|---|
@@ -47,7 +55,7 @@ docker compose down
 | graph_v3 | Volume Neo4j créé par Compose, alimenté par diaguide.graph |
 | results/v3 | Expériences identifiées par un manifeste |
 
-Les données v2, le dossier index, le fichier sources_inventory.csv à la racine, backup/neo4j.dump et les résultats initiaux sont conservés pour la traçabilité. Ne pas restaurer cette ancienne base dans graph_v3. Le rapport historique correspond à un autre corpus et à un protocole différent.
+Les fichiers historiques sont conservés pour la traçabilité. Le démarrage reconstruit la base Neo4j à partir des données v3. Le rapport historique correspond à un autre corpus et à un protocole différent.
 
 ## Documentation de référence
 

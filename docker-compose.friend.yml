@@ -1,5 +1,5 @@
 # Batch jobs (graph extraction + Module 7 evaluation) on another PC with an NVIDIA GPU.
-# Usage: see FRIEND_RUN.md. Everything stays inside Docker; results are written to ./results and ./backup.
+# Everything stays inside Docker; results are written to ./results and ./backup.
 services:
   ollama:
     image: ollama/ollama
