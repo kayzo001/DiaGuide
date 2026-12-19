@@ -4,6 +4,84 @@ Only used after emergency, intent, and retrieval checks. No stored medical answe
 import re
 from .emergency import normalize
 
+
+# Only complete, unambiguous educational questions. Never strip extra conditions.
+_FR_ITEM = r"(?:symptomes?|signes?|facteurs de risque|causes|complications)"
+_FR_TYPE = r"(?:du |de )?diabete (?:de )?type 2"
+_FR_PAIR = re.compile(
+    rf"(?:(?:quels|quelles) sont |c'est quoi )?(?:les )?({_FR_ITEM})"
+    rf"(?: {_FR_TYPE})? et (?:les )?({_FR_ITEM}) {_FR_TYPE}"
+)
+_EN_PAIR = re.compile(
+    r"(?:what are )?(?:the )?(symptoms|risk factors) (?:of type 2 diabetes )?"
+    r"and (?:the )?(symptoms|risk factors) (?:of|for) type 2 diabetes"
+)
+
+
+def outline(question, lang):
+    """Map a whole question to existing extractors, preserving population limits."""
+    q = " ".join(normalize(question).strip(" ?.!\\\t\n").split())
+    if lang == "fr":
+        adult = re.search(r" chez (?:les adultes|l'adulte)$", q)
+        note = ""
+        if adult:
+            q = q[:adult.start()]
+            note = "Ces extraits de l’OMS donnent des informations générales, sans distinction spécifique pour les adultes."
+            if re.fullmatch(rf"(?:(?:quels sont|c'est quoi) )?(?:les )?(?:symptomes?|signes?) {_FR_TYPE}", q):
+                return ("symptômes du diabète de type 2",), note
+        match = _FR_PAIR.fullmatch(q)
+        if not match:
+            return None
+        def part(item):
+            if item == "complications":
+                return "complications du diabète"
+            if item in ("facteurs de risque", "causes"):
+                return "facteurs de risque du diabète de type 2"
+            return "symptômes du diabète de type 2"
+        parts = tuple(part(item) for item in match.groups())
+        if "complications du diabète" in parts:
+            note = ("Les complications citées concernent le diabète en général. " + note).strip()
+    elif lang == "en":
+        if re.fullmatch(r"(?:what are )?(?:the )?(?:symptoms of type 2 diabetes|type 2 diabetes symptoms) in adults", q):
+            return (("type 2 diabetes symptoms",),
+                    "WHO describes these symptoms in general, without a separate list for adults.")
+        match = _EN_PAIR.fullmatch(q)
+        if not match:
+            return None
+        parts = tuple("type 2 diabetes symptoms" if item == "symptoms"
+                      else "risk factors for type 2 diabetes" for item in match.groups())
+        note = ""
+    else:
+        return None
+    return (parts, note) if len(set(parts)) == len(parts) else None
+
+
+def supported(question, lang):
+    return bool(topic(question, lang) or outline(question, lang))
+
+
+def assemble(question, lang, by_id):
+    """Require every section and keep each quote bound to its live passage."""
+    plan = outline(question, lang)
+    parts, note = plan or ((question,), "")
+    passages, quotes, sections = [], [], []
+    for part in parts:
+        hit = extract(part, lang, by_id)
+        if not hit:
+            return None
+        passage, text, quote = hit
+        if not quote or quote not in passage["texte"] or "[1]" not in text:
+            return None
+        if passage not in passages:
+            passages.append(passage)
+            quotes.append([])
+        index = passages.index(passage)
+        quotes[index].append(quote)
+        sections.append(text.replace("[1]", f"[{index+1}]"))
+    if note:
+        sections.append(note)
+    return passages, "\n\n".join(sections), quotes
+
 def topic(question,lang):
     q=normalize(question).strip(" ?.!\\\t\n")
     q=" ".join(q.split())

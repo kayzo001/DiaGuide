@@ -80,7 +80,8 @@ _ACK = re.compile(r"(?:merci(?: beaucoup)?|ok|d'accord|compris|tres bien|super|c
 _BACK = re.compile(r"(?:revenons|retour|reviens) (?:a|au|sur) (?:la |le )?(premier sujet|premiere question|sujet precedent)(?:[ ,]+(.+))?")
 _COMPARE = re.compile(r"(?:et )?(?:(?:quelle est |c'est quoi )?la difference entre (?:les|ces) deux|compare les deux|en quoi (?:sont.ils|sont.elles) differents?)")
 _MODIFIER = re.compile(r"(.+?) (chez les enfants|chez les adultes|chez les adolescents|chez la femme enceinte|pendant la grossesse|a long terme|a court terme|pendant le ramadan|chez les personnes agees)")
-_PAIR = re.compile(r"(?:et )?(?:pour )?(?:les |le )?(symptomes|signes|causes|complications|traitements?|pieds|reins|yeux|coeur) et (?:les |le |la )?(symptomes|signes|causes|complications|traitements?|pieds|reins|yeux|coeur)")
+_PAIR_ITEM = r"(symptomes|signes|causes|facteurs de risque|complications|traitements?|pieds|reins|yeux|coeur)"
+_PAIR = re.compile(rf"(?:et )?(?:pour )?(?:les |le )?{_PAIR_ITEM} et (?:les |le |la )?{_PAIR_ITEM}")
 
 
 _ORDINAL = re.compile(
@@ -226,6 +227,9 @@ def _resolve(text,history):
                     if m.get("role")=="user" and not _ACK.fullmatch(key(m["content"]))),"")
         qualified=_MODIFIER.fullmatch(prior)
         prior=qualified[1] if qualified else prior
+        outline = factsheet.outline(prior, "fr")
+        if outline and len(outline[0]) > 1:
+            return prior + " chez les " + scope_only[1] + " ?"
         if _PAIR.fullmatch(prior):
             pair_query=_resolve(prior,history[:-1])
             return pair_query.rstrip(" ?")+" chez les "+scope_only[1]+" ?" if pair_query else ""
@@ -278,7 +282,7 @@ def _resolve(text,history):
 def _simple(text,history):
     """Return a standalone query, None for the model, or '' for a missing referent."""
     q=key(text)
-    if factsheet.topic(text,"fr") or factsheet.topic(text,"en"):
+    if factsheet.supported(text,"fr") or factsheet.supported(text,"en"):
         return text
     follow=_FOLLOW.fullmatch(q)
     if not follow:

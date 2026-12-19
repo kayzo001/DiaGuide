@@ -1,9 +1,66 @@
 """Thin Ollama client (local only, no external API)."""
+from collections import OrderedDict
+from hashlib import sha256
+from threading import Lock
 import time
+import math
 
 import requests
 
 from . import config
+
+# Only vectors for published source passages. Never cache questions, answers,
+# classifications or generated claim embeddings across conversations.
+_sources = OrderedDict()
+_source_lock = Lock()
+_SOURCE_LIMIT = 128
+
+
+def _embedding_revision(model):
+    """Resolve mutable Ollama tags. If unavailable, use a fresh batch instead."""
+    try:
+        response = requests.get(f"{config.OLLAMA_URL}/api/tags", timeout=1)
+        response.raise_for_status()
+        for item in response.json()["models"]:
+            if item["name"] in (model, model + ":latest") and item.get("digest"):
+                return item["digest"]
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError):
+        pass
+    return None
+
+
+def verification_vectors(claims, sources):
+    """Preserve the ordering and full-text inputs of the claim verifier."""
+    texts = [p["texte"] for p in sources]
+    model = config.EMBED_MODEL
+    if config.LLM_NUM_GPU != 0 or not all(p.get("chunk_id") for p in sources):
+        return embed(claims + texts)[0]
+    revision = _embedding_revision(model)
+    if not revision:
+        return embed(claims + texts)[0]
+    keys = [(model, revision, config.EMBED_NUM_GPU, sha256(t.encode()).digest()) for t in texts]
+    with _source_lock:
+        vectors = [_sources.get(key) for key in keys]
+        for key in keys:
+            if key in _sources:
+                _sources.move_to_end(key)
+    missing = [i for i, v in enumerate(vectors) if v is None]
+    batch = claims + [texts[i] for i in missing]
+    fresh, _ = embed(batch, model)
+    if len(fresh) != len(batch) or not fresh:
+        raise ValueError("Incomplete verification batch")
+    for i, vector in zip(missing, fresh[len(claims):]):
+        vectors[i] = vector
+    if model != config.EMBED_MODEL or _embedding_revision(model) != revision:
+        raise ValueError("Embedding model changed during verification")
+    with _source_lock:
+        for i in missing:
+            v = vectors[i]
+            if len(v) == len(fresh[0]) and any(v) and all(map(math.isfinite, v)):
+                _sources[keys[i]] = tuple(v)
+        while len(_sources) > _SOURCE_LIMIT:
+            _sources.popitem(last=False)
+    return fresh[:len(claims)] + vectors
 
 
 def embed(texts: list[str], model: str | None = None) -> tuple[list[list[float]], int]:

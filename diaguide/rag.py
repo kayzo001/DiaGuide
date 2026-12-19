@@ -238,7 +238,8 @@ def verify_claims(answer: str, passages: list[dict]) -> tuple[str, list[dict]]:
     if not needed or any(not _CIT.search(line) for line in sentences):
         needed=list(range(1,len(passages)+1))
     columns={n:i for i,n in enumerate(needed)}
-    vecs, _ = llm.embed([_CIT.sub("", s) for s in sentences] + [passages[n-1]["texte"] for n in needed])
+    vecs = llm.verification_vectors([_CIT.sub("", s) for s in sentences],
+                                    [passages[n-1] for n in needed])
     v = np.asarray(vecs, dtype=np.float32)
     if not np.isfinite(v).all() or np.any(np.linalg.norm(v,axis=1) == 0):
         return "", []
@@ -436,7 +437,7 @@ def service_failure(lang):
 
 @_timed("retrieve")
 def n_retrieve(s: State):
-    standalone = s["mode"]=="hybrid_guard" and factsheet.topic(s["question"],s.get("lang","fr"))
+    standalone = s["mode"]=="hybrid_guard" and factsheet.supported(s["question"],s.get("lang","fr"))
     prepared = s.get("resolved")
     if prepared:
         q=prepared
@@ -509,12 +510,13 @@ def n_generate(s: State):
             return {"raw_answer":comparison.render(rows,lang),
                     "retrieved":dict(r,comparison=comparison.assessment(rows),facts=[],private_quote=rows[0].metric in ("met-renal","sglt-renal") or rows[0].unit=="direction",
                                      passages=[row.passage for row in rows])}
-    if s["mode"]=="hybrid_guard" and factsheet.topic(s.get("resolved") or s["question"],lang):
+    original=s.get("resolved") or s["question"]
+    if s["mode"]=="hybrid_guard" and factsheet.supported(original,lang):
         from .store import get_kb
-        hit=factsheet.extract(s.get("resolved") or s["question"],lang,get_kb().by_id)
+        hit=factsheet.assemble(original,lang,get_kb().by_id)
         if hit:
-            passage,answer,quote=hit
-            return {"raw_answer":answer,"retrieved":dict(r,passages=[passage],facts=[],source_quote=quote)}
+            passages,answer,quotes=hit
+            return {"raw_answer":answer,"retrieved":dict(r,passages=passages,facts=[],source_quotes=quotes)}
     question = s.get("search_question") or s["question"]
     context = r["passages"]
     if s["mode"] == "hybrid_guard":
@@ -580,16 +582,20 @@ def n_verify(s: State):
             src["extrait"]=row.quote.replace("<br>"," ").replace("|"," ")
             claims.append({"phrase":row.quote,"citations":[src["n"]],"verbatim":True,"gardee":True})
         return {"answer":raw,"status":"answered","claims":claims,"sources":sources}
-    quote=s["retrieved"].get("source_quote")
-    if quote and passages and quote in passages[0]["texte"]:
+    quotes=s["retrieved"].get("source_quotes")
+    if quotes is not None:
         from .store import get_kb
-        current=factsheet.extract(s.get("resolved") or s["question"],lang,get_kb().by_id)
-        if not current or current[0]["chunk_id"]!=passages[0]["chunk_id"] or current[1:]!=(raw,quote):
+        current=factsheet.assemble(s.get("resolved") or s["question"],lang,get_kb().by_id)
+        if em or not current or current!=(passages,raw,quotes):
             return n_idk(s)
         sources=format_sources(passages,raw)
-        sources[0]["extrait"]=quote
-        return {"answer":raw,"sources":sources,"status":"answered",
-                "claims":[{"phrase":quote,"citations":[1],"verbatim":True,"gardee":True}]}
+        if len(sources)!=len(passages):
+            return n_idk(s)
+        claims=[]
+        for n,(source,group) in enumerate(zip(sources,quotes),1):
+            source["extrait"]="\n\n".join(group)
+            claims.extend({"phrase":q,"citations":[n],"verbatim":True,"gardee":True} for q in group)
+        return {"answer":raw,"sources":sources,"status":"answered","claims":claims}
     if comparison.explicit(question):
         cited={int(n) for n in _CIT.findall(raw)}
         names={comparison.publisher(p) for i,p in enumerate(passages,1) if i in cited}
