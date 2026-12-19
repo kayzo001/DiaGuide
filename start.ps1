@@ -1,6 +1,7 @@
 # Starts the whole DiaGuide app in Docker (see START.md). Safe to run again: done steps are skipped.
 $ErrorActionPreference = "Continue"   # native tools write progress to stderr; failures are caught by exit code
 Set-Location $PSScriptRoot
+try { & "$PSScriptRoot\scripts\download-voices.ps1" } catch { throw }
 $files = @("-f", "docker-compose.yml")
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { $files += @("-f", "docker-compose.gpu.yml"); Write-Host "NVIDIA GPU found: Ollama will use it." }
 else { Write-Host "No NVIDIA GPU found: Ollama runs on CPU (answers are slow)." }

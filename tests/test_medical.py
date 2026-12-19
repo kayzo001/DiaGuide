@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch,Mock
 from uuid import uuid4
-from diaguide import config, graph, medical
+from diaguide import config, conflicts, graph, medical
 from streamlit.testing.v1 import AppTest
 
 
@@ -118,6 +118,10 @@ class LiveMedical(unittest.TestCase):
                 result=medical.history()
             elif name.startswith("medical/"):
                 result=medical.detail(name.split("/",1)[1])
+            elif name=="conflicts":
+                result=conflicts.queue()
+            elif name.startswith("conflicts/"):
+                result=conflicts.detail(name.split("/",1)[1])
             else:
                 result=data[name]
             r.json.return_value=result
@@ -125,6 +129,7 @@ class LiveMedical(unittest.TestCase):
         with patch("requests.request",side_effect=route):
             app.run()
             self.assertFalse(app.exception)
+            self.assertTrue(any(x.label.startswith("Comparaisons disponibles") for x in app.selectbox))
             next(x for x in app.text_input if x.label=="Rechercher").set_value("DG-0050")
             app.run()
             self.assertFalse(app.exception)

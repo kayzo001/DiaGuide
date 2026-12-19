@@ -7,3 +7,15 @@ L’interface écoute sur [localhost:8501](http://localhost:8501). Pour utiliser
 Une fois les modèles installés, utiliser docker compose up -d pour relancer sans téléchargement explicite. Pour arrêter, utiliser docker compose down. Conserver les volumes, le dossier index-v3 et .env. En cas de conflit sur le port 11434, fermer l’instance Ollama concurrente ou modifier uniquement la partie hôte du port publié dans Compose.
 
 Consulter [le guide technique](docs/EXPLOITATION.md) en cas de problème. Les tests de disponibilité ne constituent pas une validation médicale.
+
+## Voix françaises et anglaises
+
+Le lanceur Windows utilise PowerShell et `curl.exe` pour récupérer les voix [Piper](https://huggingface.co/rhasspy/piper-voices). Il compare chaque modèle et son fichier de configuration aux empreintes de [scripts/voices.json](scripts/voices.json) avant installation. Une erreur bloque le démarrage et conserve les fichiers déjà valides.
+
+Pour préparer uniquement les voix avant un lancement manuel de Docker Compose, exécutez cette commande à la racine.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\download-voices.ps1
+```
+
+Une fois les quatre fichiers disponibles, la vérification des voix fonctionne hors ligne. Si une empreinte diffère, vérifiez la provenance et la version du modèle avant toute modification du manifeste. Les modèles et images Docker nécessitent aussi une connexion lors de la première installation.

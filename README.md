@@ -13,10 +13,14 @@ Installez [Docker Desktop](https://www.docker.com/products/docker-desktop/) et d
 Sur GitHub, choisissez **Code → Download ZIP**, puis extrayez toute l’archive dans un dossier. Si vous utilisez Git, vous pouvez aussi ouvrir PowerShell et exécuter cette commande.
 
 ```powershell
-git clone https://github.com/kayzo001/DiaGuide.git
+git clone --depth 1 https://github.com/kayzo001/DiaGuide.git
 ```
 
+Le téléchargement ZIP et la commande ci-dessus récupèrent uniquement la version actuelle. Pour travailler avec tout l’historique, retirez `--depth 1`.
+
 ### 2. Lancer l’application
+
+Au premier lancement, DiaGuide télécharge les deux voix Piper depuis Hugging Face (environ 126 Mo) et vérifie leurs empreintes SHA-256. Les lancements suivants réutilisent les fichiers valides. En cas d’interruption, relancez le programme.
 
 1. Ouvrez le dossier qui contient `docker-compose.yml` et double-cliquez sur **Lancer_DiaGuide.cmd**.
 2. À la demande du programme, choisissez un mot de passe administrateur de 10 caractères minimum. Le script crée le fichier local `.env`, prépare Neo4j et télécharge les modèles nécessaires.
@@ -44,18 +48,18 @@ Si la page ne s’ouvre pas, vérifiez [l’état des services](http://localhost
 
 Les documents ont des conditions de réutilisation différentes. Consultez [l’inventaire des sources](data/v3/sources_inventory.csv) avant toute redistribution.
 
-| Élément actif | Rôle |
-|---|---|
-| data/v2/step2_clean | Textes nettoyés de 34 documents |
-| data/bge-m3-tokenizer.json | Tokenizer local BAAI/bge-m3 |
-| data/v3/chunks.jsonl | 1 047 passages avec identifiants liés au contenu |
-| data/v3/sources_inventory.csv | Métadonnées et nombres de passages |
-| data/v3/candidates.json | Relations proposées et passages à examiner |
-| index-v3 | Embeddings et index TurboVec associés au corpus v3 |
-| graph_v3 | Volume Neo4j créé par Compose, alimenté par diaguide.graph |
-| results/v3 | Expériences identifiées par un manifeste |
+## Structure du projet
 
-Les fichiers historiques sont conservés pour la traçabilité. Le démarrage reconstruit la base Neo4j à partir des données v3. Le rapport historique correspond à un autre corpus et à un protocole différent.
+| Dossier | Contenu |
+|---|---|
+| `diaguide/` et `ui/` | API, recherche, sécurité, synthèse vocale et interface Streamlit |
+| `data/v3/` | 34 documents découpés en 1 047 passages, inventaire, relations et revue |
+| `index-v3/` et `cypher/` | Index TurboVec, schéma Neo4j et règles initiales |
+| `scripts/` et `requirements/` | Installation des voix, export du registre et dépendances |
+| `tests/`, `testset/` et `eval/` | Tests automatisés, jeux de questions et évaluation |
+| `docs/` | Guides techniques et suivi de la validation médicale |
+
+Les voix et les résultats sont générés localement dans `voices/` et `results/`. Le [guide de démarrage](START.md) explique comment vérifier les voix ou les réinstaller.
 
 ## Documentation de référence
 

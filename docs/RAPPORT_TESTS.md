@@ -1,5 +1,7 @@
 # Rapport de tests du prototype DiaGuide
 
+Les [résultats détaillés de cette campagne](https://github.com/kayzo001/DiaGuide/tree/6825f2b84948bb244d7de0be2db7e59ede7affd9/results) sont conservés dans la révision historique.
+
 Essais locaux du 18 décembre 2026. Le protocole a utilisé un espace isolé, la copie de travail du projet, les modèles déjà présents sur le poste et des données de test. Les résultats décrivent cette révision technique. Le corpus actif est la version v3.
 
 ## Vérifications réalisées

@@ -1,2 +1,0 @@
-# Portable development dependencies. Docker uses requirements-linux.lock.
--r requirements-app.in

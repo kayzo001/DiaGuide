@@ -1,9 +1,0 @@
-# Pipeline de données DiaGuide (étapes 0 à 3)
-pymupdf4llm==1.28.2        # la version 2.0 sur PyPI est un paquet vide
-langchain-text-splitters
-# Pour outils/download_corpus.py uniquement
-beautifulsoup4
-pypdf
-truststore
-
-tokenizers==0.23.3

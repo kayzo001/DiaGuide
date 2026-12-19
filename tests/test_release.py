@@ -59,7 +59,7 @@ class Release(unittest.TestCase):
             self.assertTrue(data["emergency"] and data["alert"] and data["low_confidence"])
 
     def test_recorded_transcripts(self):
-        with (config.ROOT/"results/stt_synthetic.csv").open(encoding="utf-8-sig") as f:
+        with (config.ROOT/"tests/fixtures/stt_synthetic.csv").open(encoding="utf-8-sig") as f:
             rows=list(csv.DictReader(f,delimiter=";"))
         self.assertEqual(len(rows),20)
         self.assertEqual([r["id"] for r in rows if not voice_screen(r["transcription"])[0]],[])

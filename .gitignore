@@ -16,3 +16,9 @@ backup/
 *.dump
 .env.*
 !.env.example
+
+# Local downloads and evaluation outputs
+/voices/
+/results/
+/data/approved/
+*.part

@@ -2,8 +2,9 @@
 .env
 index
 voices
-results/*
-!results/stt_synthetic.csv
+results
+docs
+.env.*
 data
 doc
 doc_v2
