@@ -25,7 +25,7 @@ Invoke-Compose build api
 Invoke-Compose up -d neo4j ollama
 $ready = $false
 for ($i=0; $i -lt 45; $i++) {
-    docker compose @files exec -T neo4j sh -c 'cypher-shell -u neo4j -p "${NEO4J_AUTH#*/}" "RETURN 1"' *> $null
+    docker compose @files exec -T neo4j sh -c 'export NEO4J_PASSWORD=${NEO4J_AUTH#*/}; echo RETURN 1 | cypher-shell -u neo4j' *> $null
     if ($LASTEXITCODE -eq 0) { $ready=$true; break }
     Start-Sleep 3
 }
