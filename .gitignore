@@ -8,6 +8,7 @@ testset/audio/
 index*/pending/
 index*/settings.json
 index*/feedback.jsonl
+index*/source-watch.json
 index*/removed_docs.json
 backup/.restored
 *.tmp
@@ -21,4 +22,8 @@ backup/
 /voices/
 /results/
 /data/approved/
+/data/v3/previews/
 *.part
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-admin/

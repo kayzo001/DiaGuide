@@ -6,7 +6,14 @@ from . import terminology, clinical_scope
 
 # Search terms only. Never used for the safety classifier or answer text.
 _GROUPS = """
-hba1c a1c hemoglobine_glyquee glycated_hemoglobin
+hba1c a1c hemoglobine_glyquee glycated_hemoglobin glycated_haemoglobin
+mrc ckd maladie_renale_chronique chronic_kidney_disease
+hta hypertension hypertension_arterielle high_blood_pressure
+albuminurie albuminuria
+polyurie polyuria urines_frequentes frequent_urination
+polydipsie polydipsia soif_excessive excessive_thirst
+paresthesies paresthesia paresthesias fourmillements tingling
+cicatrisation guerison_des_plaies wound_healing
 egfr dfge estimated_glomerular_filtration_rate debit_de_filtration_glomerulaire_estime
 uacr urine_albumin_to_creatinine_ratio rapport_albuminurie_creatininurie
 gfr dfg glomerular_filtration_rate debit_de_filtration_glomerulaire
@@ -147,6 +154,11 @@ _SENSITIVE = re.compile(
 )
 
 
+def _new_document(p, selected):
+    doc=p.get("metadata",{}).get("doc_id")
+    return bool(doc and all(other.get("metadata",{}).get("doc_id")!=doc for other in selected))
+
+
 def prompt_passages(passages,question):
     """Keep source identity together with every excerpt. Narrow only when
     two or more search concepts are covered with no lost matched concepts."""
@@ -176,7 +188,8 @@ def prompt_passages(passages,question):
     covered=hits[best].copy()
     while covered!=available or len(chosen)<2:
         remaining=[i for i in range(len(hits)) if i not in chosen]
-        nxt=max(remaining,key=lambda i:(len(hits[i]-covered),len(hits[i]),-i))
+        nxt=max(remaining,key=lambda i:(len(hits[i]-covered),len(hits[i]),
+                    _new_document(passages[i],(passages[j] for j in chosen)), -i))
         chosen.append(nxt)
         covered.update(hits[nxt])
     for i,p in enumerate(focused):
@@ -282,7 +295,8 @@ def reasoning_pairs(passages, question, baseline):
         return None
     chosen, covered = [], set()
     while candidates and (needed != covered or len(chosen) < 2):
-        best = max(candidates, key=lambda item: (len(item[2]-covered), len(item[2])))
+        best = max(candidates, key=lambda item: (len(item[2]-covered), len(item[2]),
+                    _new_document(item[0],(row[0] for row in chosen))))
         if len(best[2]) < 2 or (len(chosen) >= 2 and best[2] <= covered):
             return None
         chosen.append(best)
@@ -294,6 +308,40 @@ def reasoning_pairs(passages, question, baseline):
     if sum(len(item[1]["texte"]) for item in chosen) > 0.8 * sum(len(t["texte"]) for _, t in baseline):
         return None
     return [(p, excerpt) for p, excerpt, _, _ in chosen]
+
+
+def compact_explanations(question, pairs):
+    """Trim unrelated trailing paragraphs without removing any matched concept.
+
+    Only shorten general explanations. Preserve the original passage, order,
+    headings, first following paragraph and any possible clinical qualifier.
+    """
+    q=normalize(question)
+    if (not re.match(r"^(?:pourquoi|comment|why|how|explain|explique)\b",q)
+            or any(rule.search(q) for rule in (_SENSITIVE,_LIMIT,_SPECIAL,_EXCEPTION))
+            or terminology.mentions(question)):
+        return pairs
+    groups=[g for g in concepts(question) if len(g)>1 or g[0] not in _LINKERS]
+    if len(groups)<2:
+        return pairs
+    result=[]
+    for original,excerpt in pairs:
+        text=excerpt["texte"]
+        blocks=sections(text)
+        if len(text)>=600 and len(blocks)>=4:
+            matches=[i for i,b in enumerate(blocks) if coverage(b,groups)]
+            if matches and matches[-1]+2<len(blocks):
+                end=matches[-1]+1
+                tail=normalize("\n".join(blocks[end+1:]))
+                boundary=blocks[end]
+                if (boundary.endswith(".") and not boundary.startswith(("-","•","*","#"))
+                        and not any(rule.search(tail) for rule in (_SENSITIVE,_LIMIT,_SPECIAL,_EXCEPTION))
+                        and not re.search(r"(?m)^[-•*]|\b(?:although|however|only|except|si|sinon|neanmoins|toutefois|uniquement|attention|otherwise|instead)\b",tail)):
+                    prefix="\n\n".join(blocks[:end+1])
+                    if text.startswith(prefix) and len(prefix)<0.8*len(text):
+                        excerpt=dict(excerpt,texte=prefix)
+        result.append((original,excerpt))
+    return result
 
 
 def headings(p):
@@ -313,6 +361,200 @@ def heading_hits(kb,groups,k):
         if score>=0.45:
             ranked.append((cid,score))
     return sorted(ranked,key=lambda item:-item[1])[:k]
+
+
+_ORGAN_TERMS = {
+    "kidney":r"reins?|renale?s?|kidneys?|nephropath\w*",
+    "eye":r"yeux|oeil|œil|vision|eyes?|sight|retin\w*|visuell?e?s?",
+    "foot":r"pieds?|foot|feet|orteils?|toes?",
+}
+
+
+def organ_scope(text):
+    return {k for k,pattern in _ORGAN_TERMS.items() if re.search(rf"\b(?:{pattern})\b",normalize(text))}
+
+
+def mechanism(question):
+    q=" ".join(normalize(question).strip(" .?!").split())
+    if re.fullmatch(r"(?:(?:comment|pourquoi) (?:le )?diabete (?:peut.il |peut )?"
+                    r"(?:abim\w*|endommage\w*|affecte\w*|touche\w*|cause des lesions aux) (?:les )?(?:reins|yeux|pieds)|"
+                    r"(?:why|how) (?:does|can|might) diabetes (?:damage|affect|harm) (?:the )?(?:kidneys|eyes|feet))",q):
+        return next(iter(organ_scope(q)),None)
+
+
+_EFFECT = re.compile(
+    r"(?:(?:comment|pourquoi) (?:l'|le |les )?(?P<fr>activite physique|exercice(?: physique)?|sport|sommeil|glucides) "
+    r"(?:(?:agit|agissent)(?:-elle|-il|-ils)? sur|(?:influence|affecte|modifie)(?:nt)?(?:-t-elle|-t-il|-ils)?) la glycemie|"
+    r"(?:quel est l'effet|quels sont les effets) (?:de l'|du |des )(?P<nom>activite physique|exercice(?: physique)?|sport|sommeil|glucides) sur la glycemie|"
+    r"(?:why|how) (?:can|does|do) (?P<en>exercise|physical activity|sleep|carbs|carbohydrates) "
+    r"(?:affect|influence|change) blood (?:glucose|sugar)(?: levels?)?)")
+
+# Locate complete educational statements, never generate from these search keys.
+# Exercise needs both the general effect and the paragraph on low glucose.
+_EFFECT_SECTIONS = {
+    "activity": (("NIDDK_MANAGING", "Physical activity may help you lower blood glucose", False),
+                 ("NIDDK_EATING", "Check your blood glucose level before, during, and right after physical activity.", True)),
+    "sleep": (("NIDDK_EATING", "Sleeping too much or too little may raise", True),
+              ("NIDDK_MANAGING", "Getting enough sleep may improve", False)),
+    "carbs": (("NIDDK_EATING", "Your body turns carbohydrates, or carbs,", True),),
+}
+
+
+def effect_topic(question):
+    match = _EFFECT.fullmatch(" ".join(normalize(question).strip(" .?!").split()))
+    if match:
+        name = next(value for value in match.groups() if value)
+        return ("sleep" if name in ("sleep","sommeil") else
+                "carbs" if name in ("glucides","carbs","carbohydrates") else "activity")
+
+
+def effect_sections(question, by_id):
+    """Exact general intents only. A missing or changed section keeps normal retrieval."""
+    topic = effect_topic(question)
+    if not topic:
+        return None
+    pairs = []
+    for doc, prefix, whole in _EFFECT_SECTIONS[topic]:
+        for p in by_id.values():
+            if p["metadata"].get("doc_id") != doc:
+                continue
+            body = next((b for b in sections(p["texte"]) if b.startswith(prefix)), "")
+            if not whole:
+                body = body[:body.find(".")+1]
+            if not body.endswith(".") or "blood glucose" not in body or body not in p["texte"]:
+                continue
+            if topic=="activity" and whole and not all(
+                x in body for x in ("lowers","low blood glucose","if you take insulin")):
+                continue
+            pairs.append((p,dict(p,texte=body)))
+            break
+        else:
+            return None
+    return pairs
+
+
+_ORGAN_BLOCKS = {
+    "kidney": ("NIDDK_KIDNEY_EN", "9265e094453f7c9c6357804ff71754be1405a0c729f38606d62e37ccd4cfacdd"),
+    "eye": ("NIDDK_EYES", "bd0599572e4d5a923300a38504e3a64044081a29a805ffda1bdb2c2f38d2ee95"),
+    "foot": ("NIDDK_FEET", "ba90fee3e6d181d545095e1204b69a77febf1800f0b73a6a0eafc6c86f392029"),
+    "nerve": ("NIDDK_NERVES", "fbd5fed18fac17c240069ec00af8b3ce4ab5cdbd3698b192532008f7461c12b0"),
+}
+
+
+def circulation_followup(question, history):
+    """Carry the diabetes context only for an explicit, adjacent organ question."""
+    q = " ".join(normalize(question).strip(" .?!").split())
+    if not re.fullmatch(r"comment (?:la |une mauvaise )?circulation (?:sanguine )?"
+                        r"(?:affecte|touche|influence)(?:-t-elle)? les pieds", q):
+        return False
+    prior = next((t["content"] for t in reversed(history) if t.get("role")=="user"), "")
+    return bool(mechanism(prior) or organ_question(prior) == "nerve")
+
+
+def organ_question(question, history=()):
+    """Only inherit diabetes from an explicit same-organ mechanism question."""
+    q = " ".join(normalize(question).strip(" .?!").split())
+    if history and circulation_followup(question, history):
+        return "foot"
+    if re.fullmatch(r"(?:how|why) (?:can|does) diabetes (?:damage|affect|harm) (?:the )?nerves|"
+                    r"(?:comment|pourquoi) (?:le )?diabete (?:endommage|affecte|abime)(?:-t-il)? les nerfs", q):
+        return "nerve"
+    if re.fullmatch(r"(?:how|why) (?:does|can) diabetes (?:reduce|affect) blood flow (?:in|to) (?:the )?feet|"
+                    r"comment le diabete (?:reduit|affecte)(?:-il|-t-il)? la circulation (?:sanguine )?dans les pieds", q):
+        return "foot"
+    silent = re.fullmatch(r"why (?:might|can|does) (?:early )?(diabetic )?(kidney|eye) disease "
+                          r"(?:go unnoticed|have no symptoms)|"
+                          r"pourquoi (?:la )?maladie (renale|oculaire) (diabetique )?peut(?:-elle)? passer inapercue", q)
+    if silent:
+        organ = "kidney" if (silent[2] or silent[3]) in ("kidney", "renale") else "eye"
+        prior = next((t["content"] for t in reversed(history) if t.get("role")=="user"), "")
+        if silent[1] or silent[4] or mechanism(prior) == organ:
+            return organ
+
+
+def organ_passage(topic, active):
+    from hashlib import sha256
+    doc, digest = _ORGAN_BLOCKS[topic]
+    for p in active.values():
+        if p["metadata"].get("doc_id") == doc:
+            for block in sections(p["texte"]):
+                if sha256(block.encode()).hexdigest() == digest:
+                    if topic == "foot":
+                        # Keep the two complete circulation statements. The later
+                        # sentences describe downstream complications of infection.
+                        block = ". ".join(block.split(". ")[:2]) + "."
+                    return p, dict(p, texte=block)
+
+
+def educational_excerpt(question,by_id):
+    """Select a complete introductory section only for exact educational intents.
+
+    In particular, the following section in the symptoms guide covers a
+    complication. Lists there should never be presented as general symptoms.
+    """
+    q=" ".join(normalize(question).strip(" .?!").split())
+    organ=mechanism(q)
+    if organ:
+        doc,title,length={
+            "kidney":("NIDDK_KIDNEY_EN","How does diabetes cause kidney disease?",1),
+            "eye":("NIDDK_EYES","How does diabetes affect my eyes?",3),
+            "foot":("NIDDK_FEET","How can diabetes affect my feet?",2)
+        }[organ]
+        for p in by_id.values():
+            if p["metadata"].get("doc_id")!=doc:
+                continue
+            blocks=sections(p["texte"])
+            for i,heading in enumerate(blocks):
+                if heading.strip("#* ")!=title:
+                    continue
+                body=blocks[i+1:i+1+length]
+                if len(body)!=length or any(b.startswith(("#","-","*")) for b in body):
+                    continue
+                # A chunk can end mid-sentence. Keep only complete source sentences.
+                text="\n\n".join(body)
+                text=text[:text.rfind(".")+1]
+                if len(text)>60 and organ_scope(text)=={organ} and text in p["texte"]:
+                    return p,dict(p,texte=text)
+        return None
+    if re.fullmatch(r"(?:(?:quels sont |c'est quoi )?(?:les )?(?:symptomes|signes) (?:du |de )?diabete (?:de )?type 1|"
+                    r"(?:what are )?(?:the )?(?:symptoms of type 1 diabetes|type 1 diabetes symptoms))",q):
+        for p in by_id.values():
+            if p["metadata"].get("doc_id")!="NIDDK_SYMPTOMS":
+                continue
+            text=p["texte"]
+            start=text.find("What are the symptoms of diabetes?\n\nCommon symptoms")
+            end=text.find("Symptoms of type 1 diabetes usually develop",start)
+            if start<0 or end<0 or "Type 1 diabetes symptoms" not in text[start:end]:
+                continue
+            stop=text.find(". ",end)
+            if stop>end and stop-start<1600:
+                return p,dict(p,texte=text[start:stop+1])
+        return None
+    match=re.fullmatch(
+        r"(?:(?:c'est quoi|explique(?:.moi)?|que signifie|qu'est.ce que|what is|explain) )?"
+        r"(?:(?:en mots simples|en termes simples|in simple terms) )?(?:l'|la |le |the )?"
+        r"(hba1c|a1c|a1c test|hemoglobine glyquee|hypoglycemie|hypoglycemia|low blood glucose|diabetic eye disease)"
+        r"(?: en mots simples| en termes simples| in simple terms| sans jargon)?",q)
+    if not match:
+        return None
+    term=match[1]
+    if term in {"hypoglycemie","hypoglycemia","low blood glucose"}:
+        doc,title="NIDDK_HYPO_EN","What is low blood glucose?"
+    elif term=="diabetic eye disease":
+        doc,title="NIDDK_EYES","What is diabetic eye disease?"
+    else:
+        doc,title="NIDDK_A1C_EN","What is the A1C test?"
+    for p in by_id.values():
+        if p["metadata"].get("doc_id")!=doc:
+            continue
+        blocks=sections(p["texte"])
+        for heading,paragraph in zip(blocks,blocks[1:]):
+            if heading.strip("* #")!=title:
+                continue
+            sentence=re.split(r"(?<=\.)\s+",paragraph)[0]
+            if 40<len(sentence)<340 and sentence.endswith(".") and not re.search(r"[<>*]|mg/dL|should|unless",sentence):
+                return p,dict(p,texte=sentence)
+    return None
 
 
 def definition(question,passages):

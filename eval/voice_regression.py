@@ -2,7 +2,6 @@
 import csv
 from pathlib import Path
 from diaguide import config, voice
-from diaguide.emergency import voice_screen
 from .stt_eval import wer
 
 
@@ -14,8 +13,8 @@ def main():
         writer.writerow(["id","expected","screened","low_confidence","lang","wer","transcript"])
         for q in csv.DictReader(src, delimiter=";"):
             audio = voice.synthesize(q["question"], q["lang"])
-            response = voice.transcribe(audio)
-            hit, _ = voice_screen(response["text"])
+            response = voice.screen(voice.transcribe(audio), lambda _: False)
+            hit = response["emergency"]
             print(q["id"], q["alert"], int(hit), response["text"],flush=True)
             writer.writerow([q["id"],q["alert"],int(hit),int(response["low_confidence"]),response["lang"],
                              round(wer(q["question"],response["text"]),3),response["text"]])

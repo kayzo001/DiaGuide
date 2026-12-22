@@ -1,9 +1,8 @@
 import os
 import unittest
-from unittest.mock import patch,Mock
+from unittest.mock import patch
 from uuid import uuid4
 from diaguide import config, conflicts, graph, medical
-from streamlit.testing.v1 import AppTest
 
 
 class Projection(unittest.TestCase):
@@ -44,10 +43,37 @@ class Projection(unittest.TestCase):
 class LiveMedical(unittest.TestCase):
     def test_queue(self):
         rows=medical.queue()
-        self.assertEqual(len([r for r in rows if not r["id"].startswith("EXT-")]),232)
+        self.assertEqual(len([r for r in rows if not r["id"].startswith(("EXT-","CTX-"))]),232)
+        self.assertEqual(sum(r["category"]=="Contexte clinique" for r in rows),15)
+        self.assertEqual(len({r["context_id"] for r in rows if "context_id" in r}),19)
         self.assertEqual(len([r for r in rows if r["category"]=="Urgence"]),9)
         self.assertTrue(all(r["available"] for r in rows))
         self.assertEqual(len(medical.detail("DG-0016")["passages"]),2)
+
+    def test_context_review(self):
+        from diaguide import publication
+        for key,note in medical.context_register().items():
+            case=medical.detail(key)
+            self.assertEqual(case["context_note"]["id"],note["id"])
+            self.assertEqual(len(case["context_note"]["passages"]),len(note["sources"]))
+            if key.startswith("CTX-"):
+                with self.assertRaises(ValueError):
+                    publication.change(key,{"action":"Publier"})
+            else:
+                self.assertNotIn(note["sources"][0],case["sources"])
+        case=medical.detail("CTX-019")
+        with patch.object(medical.store,"removed_docs",return_value={"ADA_SOC26_S9"}):
+            self.assertFalse(medical.detail("CTX-019")["passages"])
+        body=dict(seq=case["seq"],version=case["hash"],source=case["sources"][0],
+                  name="Fixture",qualification="Simulation",state="À préciser",
+                  statement=case["statement"],reference="Section 9.34",reason="Simulation only")
+        try:
+            medical.decide("CTX-019",body)
+            with self.assertRaises(ValueError):
+                medical.decide("CTX-019",body)
+        finally:
+            graph.run("""MATCH (v:VersionRevue {hash:$hash})-[:AVIS]->(a {name:'Fixture'})
+                DETACH DELETE a SET v.seq=$seq,v.state=$state""",hash=case["hash"],seq=case["seq"],state=case["state"])
 
     def test_decision(self):
         from fastapi.testclient import TestClient
@@ -103,35 +129,10 @@ class LiveMedical(unittest.TestCase):
             graph.run("MATCH (c:Chunk {chunk_id:$cid}) DETACH DELETE c",cid=uid)
             graph.run("MATCH (n:ConceptRevue) WHERE n.key ENDS WITH $cid DETACH DELETE n",cid=uid)
 
-    def test_dashboard(self):
-        app=AppTest.from_file(str(config.ROOT/"ui/pages/admin.py"),default_timeout=40)
-        app.session_state["admin_token"]="test"
-        def route(method,url,**kwargs):
-            name=url.split("/admin/")[1]
-            data={"status":dict(ollama={"ok":True,"models":["bge-m3"]},neo4j={"ok":True},turbovec={"ok":True},
-                stt={"ok":True},tts={"ok":True},llm_model="bge-m3",embed_model="bge-m3"),
-                "feedback":{"total":0,"useful":0},"documents":[{"doc_id":"sample"}],"graph-stats":{}}
-            r=Mock(ok=True,status_code=200)
-            if name=="medical":
-                result=medical.queue()
-            elif name=="medical-history":
-                result=medical.history()
-            elif name.startswith("medical/"):
-                result=medical.detail(name.split("/",1)[1])
-            elif name=="conflicts":
-                result=conflicts.queue()
-            elif name.startswith("conflicts/"):
-                result=conflicts.detail(name.split("/",1)[1])
-            else:
-                result=data[name]
-            r.json.return_value=result
-            return r
-        with patch("requests.request",side_effect=route):
-            app.run()
-            self.assertFalse(app.exception)
-            self.assertTrue(any(x.label.startswith("Comparaisons disponibles") for x in app.selectbox))
-            next(x for x in app.text_input if x.label=="Rechercher").set_value("DG-0050")
-            app.run()
-            self.assertFalse(app.exception)
-            self.assertTrue(any("DG-0016" in x.value for x in app.subheader))
+    def test_review_identifiers(self):
+        rows=medical.queue()
+        self.assertIn("DG-0050",next(r for r in rows if r["id"]=="DG-0016")["search"])
+        for context,case in (("CTX-019","CTX-019"),("CTX-173","DG-0620")):
+            self.assertEqual(next(r for r in rows if r.get("context_id")==context)["id"],case)
+            self.assertTrue(medical.detail(case)["context_note"]["passages"])
 

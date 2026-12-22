@@ -8,7 +8,6 @@ langgraph>=1,<2
 fastapi
 uvicorn
 python-multipart
-streamlit
 bcrypt
 faster-whisper==1.2.1
 av<19

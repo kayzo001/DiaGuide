@@ -4,7 +4,7 @@ import json
 import re
 from collections import defaultdict
 from functools import lru_cache
-from . import config, graph, store
+from . import config, graph, store, references, terminology
 from .emergency import normalize
 
 # Equivalent review statements only. The archived edges and prior decisions remain intact.
@@ -114,10 +114,49 @@ def save_cases(cases,tx):
         WITH v,x UNWIND x.sources AS cid MATCH (c:Chunk {chunk_id:cid})
         MERGE (v)-[:JUSTIFIE_PAR]->(c)""",rows=cases).consume()
 
+def context_register():
+    path = config.CHUNKS_PATH.with_name("context_review.json")
+    if not path.exists():
+        return {}
+    result = {}
+    for row in json.loads(path.read_text(encoding="utf8")):
+        key = row["parent"] or row["id"]
+        if key in result or not row["id"].startswith("CTX-") or not row["sources"]:
+            raise ValueError("Invalid context register")
+        result[key] = row
+    return result
+
+
+def context_passages(row, by_id):
+    ids = row["sources"]
+    if (any(k not in by_id for k in ids)
+        or [references.fingerprint(by_id[k]) for k in ids] != row["proof"]
+        or row["quote"] not in " ".join(by_id[ids[0]]["texte"].split())):
+        return []
+    result = []
+    for k in ids:
+        c = by_id[k]
+        ref = references.locate(c, row["quote"] if k==ids[0] else "")
+        result.append(dict(id=k,doc=c["metadata"]["doc_id"],year=c["metadata"]["annee"],
+                           section=ref["locator"],url=ref["link"],text=c["texte"],
+                           fingerprint=references.fingerprint(c)))
+    return result
+
+
+def context_cases(chunks):
+    for key,row in context_register().items():
+        if row["parent"] or not context_passages(row,chunks):
+            continue
+        yield dict(row,category="Contexte clinique",members=[],variants=[],related=[],
+                   sl=row["subject"],tl=row["target"],search=" ".join(
+                       [key,row["subject"],row["target"],row["legacy"],*row["sources"]]))
+
+
 def sync(active):
     cases,mapping=projection(list(registry().values()))
     chunks={c["chunk_id"]:c["metadata"] for c in store.load_chunks() if c["chunk_id"] in active}
     cases.extend(rules(chunks))
+    cases.extend(context_cases({c["chunk_id"]:c for c in store.load_chunks() if c["chunk_id"] in active}))
     def persist(tx):
         tx.run("""MATCH (d:DossierRevue) WHERE NOT d.id STARTS WITH 'EXT-'
             AND NOT d.id IN $ids REMOVE d.current""",ids=[c["id"] for c in cases]).consume()
@@ -131,13 +170,21 @@ def sync(active):
 
 CURRENT="""MATCH (d:DossierRevue)-[:VERSION]->(v:VersionRevue) WHERE d.current=v.hash """
 def queue():
-    return graph.run(CURRENT+"""
+    rows=graph.run(CURRENT+"""
         OPTIONAL MATCH (v)-[:JUSTIFIE_PAR]->(c:Chunk)
         WITH d,v,count(c) AS n
         RETURN d.id AS id,v.category AS category,v.priority AS priority,v.statement AS statement,
         v.predicate AS predicate,v.state AS state,v.search AS search,
-        n=size(v.sources) AND n>0 AS available, size(v.members) AS members
+        v.published IS NOT NULL AS published, n=size(v.sources) AND n>0 AS available, size(v.members) AS members
         ORDER BY priority,id""")
+    notes = context_register()
+    for row in rows:
+        note = notes.get(row["id"])
+        if note:
+            row["context_id"]=note["id"]
+            row["context_priority"]=note["priority"]
+            row["search"]+=" "+note["id"]+" "+note["legacy"]+" "+note["subject"]
+    return rows
 
 def detail(case_id):
     rows=graph.run(CURRENT+"""AND d.id=$cid
@@ -151,11 +198,23 @@ def detail(case_id):
     available=set(rows[0]["available"])
     v["passages"]=[]
     removed=store.removed_docs()
-    for c in store.load_chunks():
+    chunks=store.load_chunks()
+    for c in chunks:
         if c["chunk_id"] in available and c["metadata"]["doc_id"] not in removed:
             m=c["metadata"]
-            v["passages"].append(dict(id=c["chunk_id"],doc=m["doc_id"],section=m.get("section",""),
-                                      url=m.get("url",""),text=c["texte"]))
+            v["passages"].append(dict(id=c["chunk_id"],doc=m["doc_id"],section=references.locate(c)["locator"],
+                                      url=references.locate(c)["link"],text=c["texte"],fingerprint=references.fingerprint(c)))
+    note=context_register().get(case_id)
+    if note:
+        current={c["chunk_id"]:c for c in chunks if c["metadata"]["doc_id"] not in removed}
+        verified=context_passages(note,current)
+        if v["category"]=="Contexte clinique":
+            if not all(v.get(k)==val for k,val in note.items()) or available!=set(note["sources"]):
+                verified=[]
+            v["passages"]=verified
+        v["context_note"]=dict(note,passages=verified) if verified else {"id":note["id"],"passages":[]}
+    elif v["category"]=="Contexte clinique":
+        v["passages"]=[]
     v["originals"]=[]
     for key in v["members"]+v["variants"]+v["related"]:
         x=registry()[key]
@@ -188,6 +247,7 @@ def decide(case_id,body):
         if not any(h["version"]==data["hash"] and h["numero"]==data["seq"] and
                    h["decision"]=="À préciser" and h["formulation"]==body["statement"] for h in prior):
             raise ValueError("Enregistrer la reformulation à préciser avant approbation.")
+    body=dict(body, evidence=digest(sorted((p["id"],p["fingerprint"]) for p in data["passages"])))
     # Acquire the version write lock before checking the optimistic sequence.
     result=graph.run(CURRENT+"""AND d.id=$cid AND v.hash=$x.version
         SET v.lock=coalesce(v.lock,0)+1
@@ -196,9 +256,9 @@ def decide(case_id,body):
         WITH v,collect(c.chunk_id) AS ids WHERE size(ids)=size(v.sources) AND $x.source IN ids
         CREATE (a:AvisMedical {id:randomUUID(),name:$x.name,qualification:$x.qualification,
             state:$x.state,reason:$x.reason,statement:$x.statement,reference:$x.reference,
-            source:$x.source,at:datetime(),seq:v.seq+1})
+            source:$x.source,evidence:$x.evidence,at:datetime(),seq:v.seq+1})
         CREATE (v)-[:AVIS]->(a)
-        SET v.seq=a.seq,v.state=a.state RETURN a.id AS id""",cid=case_id,x=body)
+        SET v.seq=a.seq,v.state=a.state REMOVE v.published RETURN a.id AS id""",cid=case_id,x=body)
     if not result:
         raise ValueError("Conflit de version.")
     return result[0]
@@ -216,10 +276,22 @@ ALIASES = (
     ("sglt2 inhibitors","sglt-2 inhibitors","inhibiteurs des sglt-2","sglt2i","sglt2 inhibitor"),
     ("insulin analogues","insuline analogs","insulin analogs"),("vitamin b12 deficiency","carence en vitamine b12"),
     ("retinopathie","retinopathy"),("nephropathie","nephropathy"),("neuropathie","neuropathy"),
-    ("a1c","hba1c","a1c test"),("ogtt","oral glucose tolerance test"))
+    ("a1c","hba1c","a1c test","hemoglobine glyquee","glycated hemoglobin","glycated haemoglobin"),
+    ("dfge","egfr","estimated glomerular filtration rate","debit de filtration glomerulaire estime"),
+    ("maladie renale chronique","chronic kidney disease","ckd","mrc"),
+    ("hypertension arterielle","hypertension","high blood pressure","hta"),
+    ("surveillance continue du glucose","continuous glucose monitoring","cgm","mesure continue du glucose"),("ogtt","oral glucose tolerance test"))
 def token(s):
     return re.sub(r"[\W_]+"," ",clean(s)).strip()
 LEXICON={token(t):group[0] for group in ALIASES for t in group}
+for label, variants in terminology.TERMS.items():
+    if label in terminology.TESTS:
+        continue
+    existing = {LEXICON[token(t)] for t in variants if token(t) in LEXICON}
+    if len(existing) <= 1:
+        canonical = next(iter(existing),token(label))
+        for variant in variants:
+            LEXICON.setdefault(token(variant),canonical)
 def concept(s):
     return LEXICON.get(token(s),token(s))
 
@@ -239,7 +311,7 @@ CUES={"FACTEUR_RISQUE_DE":"risk|risque|contribu","SIGNE_POSSIBLE":"symptom|sympt
       "OPTION_POUR":"treat|trait|therap|prescri","RISQUE_ASSOCIE":"risk|risque|cause|effect|effet",
       "COMPLICATION_POSSIBLE":"complication|cause","DEPISTE":"screen|depist","MESURE":"measur|mesur",
       "ASSOCIEE_A":"associ"}
-UNSAFE=re.compile(r"\b(no|not|never|without|isn t|doesn t|cannot|can t|ne|pas|peu|negative|absence|ni|aucun\w*|jamais|sans|contre indication|contraindicat\w*|versus|vs|compar\w*|placebo|trial|essai|lower|less|moins|reduced|decrease\w*|dimin\w*|reduction|avoid|eviter|non|except|sauf|if|si|unless|mg|mmol|dose\w*|units?|unites?)\b")
+UNSAFE=re.compile(r"\b(no|not|never|without|isn t|doesn t|cannot|can t|ne|pas|peu|negative|absence|ni|aucun\w*|jamais|sans|contre indication|contraindicat\w*|versus|vs|compar\w*|placebo|trial|essai|lower\w*|less|moins|reduc\w*|redui\w*|prevent\w*|previen\w*|decrease\w*|dimin\w*|avoid|eviter|non|except|sauf|if|si|unless|mg|mmol|dose\w*|units?|unites?)\b")
 def signature(subject,typ,target):
     return concept(subject),FAMILY.get(typ,typ),concept(target)
 
@@ -253,13 +325,62 @@ def blocked(stamp):
             excluded.add(signature(rev["subject"],rev["relation"],rev["target"]))
     return excluded
 
+def eligible_sentence(quote):
+    """Shared mandatory checks before inference and during source validation."""
+    if not 16<=len(quote)<=500 or any(c in quote for c in "|<>;:!?") or not quote.endswith("."):
+        return False
+    text = token(quote)
+    if re.search(r"\b(?:and|or|et|ou|but|mais|however|toutefois|only|uniquement|"
+                 r"except\w*|hors|cependant|when|lorsque|pending|unclear|unknown|"
+                 r"incertain\w*|insufficient|insuffisant\w*|regardless|neither|nor|"
+                 r"rarely|rarement|notably|unlikely|independent of|malgre|n est|n a|should|must|randomi\w*|study|etude|percent|chez|among)\b",text):
+        return False
+    if re.search(r"[,/%=()\[\]{}→]|\b\d+(?:[.,]\d+)?\s*(?:g|ml|ui|iu|mcg|ans|years)\b",quote,re.I):
+        return False
+    return not UNSAFE.search(text) and any(re.search(r"\b(?:"+cue+r")",text) for cue in CUES.values())
+
+
+def evidence_sentences(chunk):
+    text = " ".join(chunk["texte"].split())
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    # The v3 corpus sometimes joins a standalone title to the next assertion.
+    # Recover the complete first sentence only after a clearly marked heading.
+    blocks = re.split(r"\n\s*\n", chunk["texte"])
+    for heading,body in zip(blocks,blocks[1:]):
+        heading = heading.strip()
+        line = " ".join(body.split())
+        if (re.fullmatch(r"#{1,6}\s+.{1,140}",heading) or
+                (3 <= len(heading) <= 60 and line.startswith(heading+" "))):
+            first = re.split(r"(?<=[.!?])\s+",line)[0]
+            if first and first[0].isupper() and first not in sentences:
+                sentences.append(first)
+    return sentences
+
+
+def direct_evidence(quote, subject, target, typ):
+    """Only a single, ordered assertion. Leave ambiguous syntax for human review."""
+    if not eligible_sentence(quote):
+        return False
+    text = token(quote)
+    def positions(term):
+        return list(re.finditer(r"\b"+re.escape(token(term))+r"\b",text))
+    a,b = positions(subject),positions(target)
+    if len(a)!=1 or len(b)!=1 or a[0].end() >= b[0].start():
+        return False
+    between = text[a[0].end():b[0].start()]
+    if re.search(r"\b(?:caused by|due to|provoque par|cause par|resulte de|result of)\b",between):
+        return False
+    if text[:a[0].start()].strip() not in ("","a","an","the","le","la","les","un","une","des","l"):
+        return False
+    return bool(re.search(r"\b(?:"+CUES[typ]+r")",between))
+
+
 def extract_candidates(chunk,data):
     if not isinstance(data,dict) or not isinstance(data.get("relations"),list):
         raise ValueError("Expected a list of relations")
     if len(data["relations"])>10:
         raise ValueError("Too many candidates")
-    text=" ".join(chunk["texte"].split())
-    sentences=set(re.split(r"(?<=[.!?])\s+",text))
+    sentences=set(evidence_sentences(chunk))
     excluded=blocked(config.CHUNKS_PATH.with_name("review.json").stat().st_mtime_ns)
     cases={}
     for r in data["relations"]:
@@ -267,9 +388,12 @@ def extract_candidates(chunk,data):
         if not isinstance(r,dict) or not all(isinstance(r.get(k),str) for k in fields):
             continue
         s,typ,t,sl,tl,quote=(" ".join(r[k].split()) for k in fields)
+        # Structured model output occasionally copies role labels into entity fields.
+        if token(s) in {token(sl),token(tl),"this","these","cela","ceci","elles","ils","elle","il"} or token(t) in {token(sl),token(tl)}:
+            continue
         if typ not in SCHEMA or sl!=SCHEMA[typ][0] or tl not in SCHEMA[typ][1]:
             continue
-        if quote not in sentences or not 16<=len(quote)<=500 or any(c in quote for c in "|<>;:!?") or not quote.endswith("."):
+        if quote not in sentences:
             continue
         if any(len(token(a))<3 or len(a)>100 or not re.search(r"(?<!\w)"+re.escape(a)+r"(?!\w)",quote,re.I) for a in (s,t)):
             continue
@@ -277,7 +401,7 @@ def extract_candidates(chunk,data):
             continue
         if any(re.search(r"\b(?:dka|urgence|emergency|coma|ketoacidosis|acidocetose|threshold|seuil)\b",token(a)) for a in (s,t)):
             continue
-        if UNSAFE.search(token(quote)) or not re.search(r"\b("+CUES[typ]+")",token(quote)):
+        if not direct_evidence(quote,s,t,typ):
             continue
         sig=signature(s,typ,t)
         if sig in excluded or sig[0]==sig[2]:
@@ -294,7 +418,7 @@ def extract_candidates(chunk,data):
 def stage(chunk,data):
     cases=extract_candidates(chunk,data)
     def persist(tx):
-        lock=tx.run("""MATCH (c:Chunk {chunk_id:$cid}) SET c.extraction_version=2,c.extrait=true
+        lock=tx.run("""MATCH (c:Chunk {chunk_id:$cid}) SET c.extraction_version=3,c.extrait=true
             RETURN c.chunk_id AS id""",cid=chunk["chunk_id"]).single()
         if not lock:
             raise ValueError("Unknown chunk")

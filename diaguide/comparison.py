@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass
 from .emergency import normalize
-from . import terminology
+from . import terminology, references
 
 _NAMES={"ada":"ADA","has":"HAS","oms":"OMS","who":"OMS","niddk":"NIDDK",
         "idf":"FID","fid":"FID","msps":"MSPS","maroc":"MSPS","morocco":"MSPS"}
@@ -225,6 +225,10 @@ def render(rows,lang):
         return symptom_lists(rows,ix)
     result=assessment(rows)
     parts=[_LABELS[result][ix]]
+    years = {references.year(row.passage["metadata"]["annee"]) for row in rows}
+    if len(years)>1 or None in years:
+        parts.append(("Vérifiez les éditions. La date seule ne détermine pas quelle recommandation s’applique.",
+                      "Check the editions. Dates alone cannot determine which recommendation applies.")[ix])
     if result=="context" and len({(r.operator,r.value,r.unit) for r in rows})==1:
         parts.append(("Même repère chiffré, dans des contextes distincts.","The stated numbers match in different contexts.")[ix])
     if result=="context" and {r.operator for r in rows}=={"<","≤"}:
@@ -309,7 +313,13 @@ def opposition_pairs(passages,keys=None,concepts=None,*,partial=False):
                 negative=bool(m["no"])
             row=Finding(action,scope,"polarity","no" if negative else "yes","direction",line,p)
             for other in seen.get(action,[]):
-                if publisher(p)==publisher(other.passage) or row.value==other.value:
+                if row.value == other.value:
+                    continue
+                if publisher(p) == publisher(other.passage):
+                    m,n = p["metadata"],other.passage["metadata"]
+                    if not references.distinct_editions(m,n):
+                        continue
+                if p["metadata"]["doc_id"] == other.passage["metadata"]["doc_id"]:
                     continue
                 if relation(row,other)=="possible_conflict" or (partial and partial_overlap(scope,other.scope)):
                     yield other,row

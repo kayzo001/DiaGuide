@@ -17,6 +17,9 @@ services:
     env_file: [.env]
     environment:
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}   # Ollama already on Windows: OLLAMA_URL=http://host.docker.internal:11434
+      DIAGUIDE_KEEP_ALIVE: ${DIAGUIDE_KEEP_ALIVE:-}
+      DIAGUIDE_PRELOAD: ${DIAGUIDE_PRELOAD:-auto}
+      HISTORY_TURNS: ${HISTORY_TURNS:-64}
       NEO4J_URI: bolt://neo4j:7687
       DIAGUIDE_CHUNKS: /corpus/data/v3/chunks.jsonl
       DIAGUIDE_INVENTORY: /corpus/data/v3/sources_inventory.csv
@@ -36,13 +39,28 @@ services:
       retries: 4
       start_period: 90s
 
-  ui:
+  source-watch:
+    profiles: [watch]
     build: .
-    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    command: ["python", "-m", "diaguide.watch", "--weekly"]
     environment:
-      DIAGUIDE_API_URL: http://api:8000
-      HISTORY_TURNS: ${HISTORY_TURNS:-24}
+      DIAGUIDE_CHUNKS: /corpus/data/v3/chunks.jsonl
+      DIAGUIDE_INVENTORY: /corpus/data/v3/sources_inventory.csv
+      DIAGUIDE_INDEX_DIR: /index
+    volumes:
+      - ./data:/corpus/data:ro
+      - ./index-v3:/index
+
+  ui:
+    build: ./frontend
     ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+
+  admin:
+    build:
+      context: ./frontend
+      target: admin
+    ports: ["127.0.0.1:8502:8501"]
     depends_on: [api]
 
 volumes:

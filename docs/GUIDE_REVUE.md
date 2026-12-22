@@ -4,7 +4,7 @@
 
 ## Accès
 
-Lancer `Lancer_DiaGuide.cmd` dans le projet Windows. Ouvrir Streamlit sur http://localhost:8501, choisir **admin**, se connecter puis ouvrir **Validation médicale**. Le tableau utilise les droits administrateur existants. L’identité et la qualification sont déclarées. L’application ne vérifie ni identité professionnelle ni signature électronique. Organiser l’accès avec le responsable du projet et conserver l’attestation signée selon la procédure de l’établissement.
+Lancer `Lancer_DiaGuide.cmd` dans le projet Windows. Ouvrir [l’espace médical React](http://localhost:8502), se connecter puis ouvrir **Validation médicale**. Le tableau utilise les droits administrateur existants. L’identité et la qualification sont déclarées. L’application ne vérifie ni identité professionnelle ni signature électronique. Organiser l’accès avec le responsable du projet et conserver l’attestation signée selon la procédure de l’établissement.
 
 ## Ordre de lecture
 
@@ -30,5 +30,5 @@ P1 est une priorité documentaire. Le registre de sécurité séparé inclut aus
 
 Les 236 enregistrements médicaux initiaux sont regroupés en 223 dossiers. Ils comprennent 55 relations, 164 propositions corrigées et 4 dossiers d’acidocétose. Les 114 rapprochements comprennent 85 variantes et 29 voisins. Les 472 exclusions et les 190 hypothèses sans preuve suffisante sont archivées. Ne les rouvrir qu’avec de nouvelles preuves. Les nouvelles extractions apparaissent séparément et peuvent faire augmenter le nombre de dossiers.
 
-L’historique est horodaté et attaché à une version de la proposition. Un avis favorable ne modifie pas le chatbot ni les règles actives. Une étape technique distincte doit intégrer la formulation, ses conditions et les preuves retenues, puis vérifier la version déployée.
+L’historique est horodaté et attaché à une version de la proposition. Un avis favorable ne modifie pas le chatbot ni les règles actives. Un responsable distinct peut ensuite [publier ou retirer la formulation approuvée](VEILLE.md) dans le tableau de bord. Les alertes et règles de sécurité suivent une procédure séparée.
 

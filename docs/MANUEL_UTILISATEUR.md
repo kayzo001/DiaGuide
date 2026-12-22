@@ -17,7 +17,7 @@ Dans ces cas, il le dit poliment et vous oriente vers un professionnel de santé
 
 ## 2. Poser une question
 
-1. Ouvrez l'interface (par défaut http://localhost:8501) et choisissez la langue (français ou anglais) dans le panneau de gauche.
+1. Ouvrez l'interface (par défaut http://localhost:8501) et choisissez la langue (français ou anglais) avec le bouton FR ou EN en haut de la page.
 2. Tapez votre question (1 000 caractères au maximum) dans la zone en bas, puis Entrée.
 3. La réponse s'affiche avec ses **sources** : cliquez sur une source pour voir l'extrait cité, l'organisme, l'année et le lien vers le document.
 
@@ -29,7 +29,7 @@ Si une alerte apparaît, elle est présentée avant le reste du message. Le cont
 
 ## 4. Question vocale
 
-1. Dans le panneau de gauche, cliquez sur le micro « Question vocale » et parlez (60 secondes au maximum).
+1. Dans la zone de saisie, cliquez sur le micro « Question vocale » et parlez (60 secondes au maximum).
 2. Le texte reconnu s'affiche : **vérifiez-le et corrigez-le** si besoin. Vérifiez les unités et les décimales, cochez la confirmation si elle apparaît et cliquez sur « Envoyer ».
 3. Si l'enregistrement n'est pas compris, DiaGuide vous demande de répéter ou de taper la question.
 4. Le bouton « 🔊 Écouter » lit la réponse à voix haute (les sources restent affichées à l'écran).
@@ -39,13 +39,16 @@ L'audio est traité sur l'ordinateur et supprimé juste après la transcription.
 ## 5. Conversation et confidentialité
 
 - DiaGuide tient compte des questions précédentes de la conversation (« et ses effets secondaires ? »).
-- « Nouvelle conversation » efface l'échange. Rien n'est conservé après la fermeture de la page, sauf si vous cliquez sur
-  « Exporter la conversation » (fichier texte avec les sources).
+- « Nouvelle conversation » ouvre un échange vide. La recherche porte sur le titre et le contenu des discussions.
+- Le menu « … » permet de renommer, sauvegarder ou supprimer la discussion. Les échanges non sauvegardés sont perdus au rechargement. Le texte sauvegardé reste dans le profil du navigateur. Évitez les appareils partagés.
+- Cliquez sur un numéro pour afficher un extrait, son emplacement et le lien source. Les actions sous la réponse permettent de la copier, de l’écouter et de régénérer la dernière réponse hors alerte.
+- Le bouton « Exporter en PDF » inclut les messages, alertes et références. Supprimer la discussion ne supprime pas le PDF téléchargé.
+- Dans « Préférences », activez le grand texte, le contraste élevé ou le mode sombre.
 - Les boutons 👍 / 👎 enregistrent seulement votre avis, jamais le texte de la question.
 
 ## 6. Administration (réservée à l'administrateur)
 
-Page « admin » dans le menu de gauche, protégée par mot de passe :
+Ouvrez [l’administration](http://localhost:8502) et saisissez le mot de passe.
 - **État des services** : Ollama, Neo4j, TurboVec, reconnaissance et synthèse vocales.
 - **Modèles** : choisir le LLM et le modèle d'embeddings installés dans Ollama. Changer le modèle d'embeddings reconstruit l'index.
 - **Documents** permet de consulter le corpus, de retirer un document et de déposer un fichier texte pour examen. Un dépôt reste hors de l’index jusqu’à son intégration contrôlée.

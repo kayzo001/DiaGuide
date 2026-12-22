@@ -1,0 +1,278 @@
+.mobileBar {
+  display: none;
+}
+@media (min-width: 651px) {
+  .hero,
+  .dark .hero {
+    background-image: none;
+    position: relative;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 43%;
+    background: url("/trail.svg") right center/cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 50%);
+    pointer-events: none;
+  }
+  .heroText {
+    position: relative;
+  }
+}
+@media (max-width: 430px) {
+  header {
+    gap: 3px;
+  }
+  header:has(.icon:nth-of-type(4)) .headerTitle img {
+    display: none;
+  }
+  .large header .language {
+    display: none;
+  }
+  .large .mobileBar button {
+    font-size: 0.67em;
+  }
+}
+@media (min-width: 861px) and (max-height: 770px) {
+  .heroText {
+    padding: 17px 24px;
+  }
+  .hero h1 {
+    font-size: 1.9em;
+  }
+  .intro h2 {
+    margin: 0.8em 0 0.6em;
+  }
+  .cards button {
+    padding: 0.65em;
+  }
+}
+.filters,
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.filters {
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 14px;
+  flex-wrap: wrap;
+}
+.filters button {
+  flex: 1;
+  font-size: 0.82em;
+  padding: 6px;
+  min-height: 36px;
+  color: var(--muted);
+}
+.filters button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--teal);
+  box-shadow: 0 1px 5px #113f4315;
+  border-radius: 10px;
+}
+.folders {
+  width: 100%;
+  min-height: 42px;
+}
+.entry small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.actions {
+  flex-wrap: wrap;
+}
+.turn:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.turn {
+  scroll-margin-top: 10px;
+}
+.spacious article,
+.spacious .question {
+  line-height: 2;
+  letter-spacing: 0.025em;
+}
+.still * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.offline {
+  text-align: center;
+  font-weight: bold;
+  background: var(--mint);
+  padding: 6px;
+}
+.settingsPage {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  padding: 0;
+}
+.settingsPage section {
+  margin: auto;
+  max-width: 720px;
+  padding: max(14px, env(safe-area-inset-top)) 18px 44px;
+}
+.settingsPage .row {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding-block: 10px;
+  z-index: 1;
+}
+.settingsPage h3 {
+  color: var(--teal);
+  font-size: 1em;
+  margin: 1.7em 0 0.6em;
+}
+.settingsPage .option {
+  background: var(--panel);
+  padding: 14px;
+  min-height: 54px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.settingsPage .option:has(input) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.settingsPage input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--teal);
+}
+.rename + .rename {
+  margin-top: 12px;
+}
+.previewButton {
+  color: var(--teal);
+  font-weight: bold;
+  padding: 0.5em;
+  background: var(--mint);
+}
+.pageDialog {
+  width: min(850px, 96vw);
+  max-width: 96vw;
+  padding: 10px;
+  max-height: 94dvh;
+}
+.pageDialog .toolbar button {
+  width: 44px;
+  min-height: 44px;
+}
+.toolbar select {
+  margin-right: auto;
+}
+.sheetScroll {
+  max-height: 70dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet {
+  position: relative;
+}
+.sheet img {
+  display: block;
+  width: 100%;
+}
+.sheet i {
+  position: absolute;
+  background: #ffd80066;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+@media (min-width: 861px) {
+  .intro {
+    padding: clamp(12px, 2.5vh, 32px) 0 12px;
+  }
+  .heroText {
+    padding: clamp(18px, 3vh, 32px);
+  }
+  .cards button {
+    padding: 0.85em;
+  }
+  .cards {
+    gap: 12px;
+  }
+  footer {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 860px) {
+  .app:not(.large) {
+    --tap: 44px;
+  }
+  .mobileBar {
+    display: flex;
+    flex: none;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+  }
+  .mobileBar button {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+    font-size: 0.75em;
+    color: var(--muted);
+    padding: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mobileBar button:nth-child(2) {
+    color: var(--teal);
+  }
+  footer:has(+ .mobileBar) {
+    padding-bottom: 6px;
+  }
+  aside {
+    overflow-y: auto;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  aside nav {
+    min-height: 90px;
+  }
+  header {
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+  .filters button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 540px) {
+  .mobileBar {
+    display: none;
+  }
+  footer {
+    max-height: 49dvh;
+  }
+}
+@media (max-width: 650px) {
+  .hero {
+    background-image: linear-gradient(90deg, #e1f5ef 0%, #e1f5ef 51%, transparent 80%), url("/trail.svg");
+  }
+  .intro {
+    padding-block: 12px;
+  }
+}

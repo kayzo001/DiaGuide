@@ -52,6 +52,17 @@ def _run_value(run: str) -> int:
 
 
 def words_to_numbers(text: str) -> str:
+    # Read fractional digits separately so "zéro virgule zéro cinq" stays 0.05.
+    def decimal(m):
+        left,right=m.groups()
+        whole=left if left.isdigit() else str(_run_value(left))
+        tokens=re.split(r"[\s-]+",right)
+        if all(t.isdigit() or _WORDS.get(t,100)<10 for t in tokens):
+            fraction="".join(t if t.isdigit() else str(_WORDS[t]) for t in tokens)
+        else:
+            fraction=str(_run_value(right))
+        return whole+"."+fraction
+    text=_DECIMAL.sub(decimal,text)
     def repl(m):
         run = m.group(0)
         if run in ("un", "une", "one"):  # articles, not numbers
@@ -61,6 +72,7 @@ def words_to_numbers(text: str) -> str:
 
 
 # ---------- glucose values (RG 10: mg/dL, g/L, mmol/L) ----------
+_DECIMAL = re.compile(rf"\b(\d+|{_ALT})\s+(?:virgule|point)\s+(\d+|(?:{_ALT})(?:[ -]+(?:{_ALT}))*)\b")
 _NUM = r"(\d+(?:[.,]\d+)?)"
 _UNIT_RE = re.compile(_NUM + r"\s*(mg\s*/\s*dl|mg/100\s*ml|g\s*/\s*l\b|g\s*/\s*litre|grammes?\s+par\s+litre|mmol\s*/\s*l|mmol\b)")
 _GLU_KW = r"(?:glycemie|glucose|glycaemia|sucre|sugar|dextro|lecteur|meter|glucometre)"
@@ -87,8 +99,15 @@ def _unitless_to_mgdl(v: float) -> float:
     return v
 
 
+def _spoken_units(text):
+    text=re.sub(r"\b(?:mg|milligrammes?|milligrams?)\s+(?:par|per|/)\s*(?:dl|decilitres?|deciliters?)\b","mg/dl",text)
+    text=re.sub(r"\b(?:mmol|millimoles?)\s+(?:par|per|/)\s*(?:l|litres?|liters?)\b","mmol/l",text)
+    return re.sub(r"\b(?:g|grammes?|grams?)\s+(?:par|per|/)\s*(?:l|litres?|liters?)\b","g/l",text)
+
+
 def glucose_values(norm: str) -> list[float]:
     """Glucose readings in mg/dL found in normalized text."""
+    norm=_spoken_units(norm)
     vals, used = [], []
     for m in _UNIT_RE.finditer(norm):
         vals.append(_to_mgdl(float(m.group(1).replace(",", ".")), m.group(2)))
@@ -102,6 +121,8 @@ def glucose_values(norm: str) -> list[float]:
 
 # ---------- symptoms ----------
 _SEVERE = re.compile("|".join([
+    r"فاقد(?:ة)? (?:لل)?الوعي|فقد الوعي|اغمي عليه|اغمي عليها|مغمى عليه|لا يستجيب|ما يفيقش|ما كيفيقش|تشنجات",
+    r"\b(?:ma (?:kayfi9ch|yfi9ch)|f9ed lwa3y)\b",
     r"\bconfus", r"\bconfusion", r"ne repond (?:plus|pas)", r"inconscien", r"perte de connaissance",
     r"perdu connaissance", r"evanou", r"tomber dans les pommes", r"tombe dans les pommes", r"\bmalaise",
     r"convuls", r"\bcoma\b", r"ne se reveille pas", r"(?:arrive|arrivons) pas a (?:le|la|l') ?reveiller",
@@ -128,6 +149,11 @@ def rules_check(text: str, thresholds: dict | None = None) -> EmergencyResult:
     hypo = (thresholds or {}).get("hypo", config.HYPO_MGDL)
     hyper = (thresholds or {}).get("hyper", config.HYPER_MGDL)
     norm = words_to_numbers(normalize(text))
+    if re.search(r"[\u0600-\u06ff]",norm):
+        norm=re.sub(r"[\u064b-\u065f\u0670ـ]","",norm).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫","0123456789."))
+        norm=re.sub(r"(?:سكر الدم|السكر عندي|السكر|السكري عندي)\s*(?=[:=]?\s*\d)", "glycemie ",norm)
+        norm=re.sub(r"م(?:غ|ج)(?:م)?\s*/\s*دل","mg/dl",norm)
+        norm=re.sub(r"غ\s*/\s*ل(?:تر)?","g/l",norm)
     vals = glucose_values(norm)
     reasons, kind = [], ""
     high = any(v > hyper for v in vals) or bool(_METER_HI.search(norm))
@@ -181,6 +207,8 @@ def voice_screen(text: str) -> tuple[bool, bool]:
     raw = normalize(text)
     candidate = re.sub(r"\bgl[iy]ss?e?\s*[ei]?mi(?:e|llee)?\b", "glycemie", raw)
     candidate = re.sub(r"\bsetones?\b", "cetones", candidate)
+    candidate = re.sub(r"\b(?:maglycemie|glissimie|glissemie|glie s'est misee)\b","glycemie",candidate)
+    candidate = _spoken_units(candidate)
     candidate = re.sub(r"\bg(?=\d{2,3}\s*mg)", "glucose ", candidate)
     candidate = re.sub(r"(?<=\d)[, ]*\s*(?:mg\s*(?:slash\s*)?dl|ma gdl)\b", " mg/dl", candidate)
     candidate = re.sub(r"(?<=\d)\s*g\s*(?:slash\s*)?l\b", " g/l", candidate)

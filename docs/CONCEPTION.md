@@ -10,8 +10,9 @@ Une recherche vectorielle aide à retrouver des paraphrases. BM25 privilégie le
 
 ~~~mermaid
 flowchart LR
-  U[Utilisateur] --> S[Streamlit]
-  A[Administrateur] --> S
+  U[Utilisateur] --> S[React]
+  A[Administrateur] --> D[Administration React]
+  D -->|HTTP local| F
   S -->|HTTP local| F[FastAPI]
   F --> L[LangGraph]
   F --> W[faster-whisper]
@@ -32,7 +33,7 @@ flowchart LR
 ~~~mermaid
 sequenceDiagram
     actor U as Utilisateur
-    participant S as Streamlit
+    participant S as React
     participant F as FastAPI
     participant G as LangGraph
     participant R as Recherche

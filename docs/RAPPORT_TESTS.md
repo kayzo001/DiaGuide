@@ -9,7 +9,7 @@ Essais locaux du 18 décembre 2026. Le protocole a utilisé un espace isolé, la
 | Contrôle | Résultat observé |
 |---|---|
 | Construction | Image Docker Python 3.11 construite à partir du verrou Linux |
-| Suite automatisée | 37 tests réussis, y compris interface Streamlit et opérations sur une base Neo4j jetable |
+| Suite automatisée | 37 tests réussis, y compris l’interface de cette version et opérations sur une base Neo4j jetable |
 | Disponibilité de l’API | Les cinq contrôles Ollama, Neo4j, TurboVec, Whisper et Piper répondent positivement après chargement |
 | API de discussion | Les trois modes expérimentaux sont refusés par validation du corps de requête |
 | Détection sur questions écrites | Les 20 questions d’urgence ont déclenché une alerte à travers l’API |

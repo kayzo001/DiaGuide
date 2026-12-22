@@ -1,0 +1,402 @@
+[
+  {
+    "id": "CTX-009",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Inhibiteurs de SGLT2",
+    "target": "Acidocétose dans le DT1",
+    "predicate": "Risque relatif",
+    "statement": "L’ADA 2026 compare des personnes avec DT1 exposées et non exposées. Le facteur 5–17 exprime un rapport de risques.",
+    "scope": "Distinguer risque relatif et risque absolu. Ne pas transférer le chiffre au DT2, aux seuils d’urgence ou à une indication.",
+    "question": "Conserver uniquement une alerte qualitative ou documenter aussi le comparateur chiffré et la population étudiée ?",
+    "quote": "The risk of DKA in people with type 1 diabetes using SGLT2 inhibitors can be 5–17 times higher than that in nonusers.",
+    "legacy": "DG-0367",
+    "extra_url": "https://diabetesjournals.org/care/article/49/Supplement_1/S132/163927/",
+    "sources": [
+      "ADA_SOC26_S6_v3_0038_a7323b9a724e",
+      "ADA_SOC26_S9_v3_0014_cb93ac49ce12"
+    ],
+    "proof": [
+      "061675e79f27b9ec29abb328660a28c3fd163504c687e24d1d179cf81cb4697d",
+      "31ed06284b06ea0fd14b1a4948b22baae00d332b85a9b55940372e80d6c9b298"
+    ]
+  },
+  {
+    "id": "CTX-019",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Hyperglycémie attribuée à un inhibiteur de mTOR",
+    "target": "Metformine",
+    "predicate": "Option conditionnelle",
+    "statement": "La recommandation ADA 9.34 propose d’envisager la metformine en première intention dans cette indication précise. Grade E.",
+    "scope": "Le C initial termine 9.33. Le E suit 9.34. Distinguer les inhibiteurs de PI3K traités en 9.35. Aucune règle de prescription.",
+    "question": "Valider la restriction à cette cause et décider si une option de grade E doit figurer dans le graphe.",
+    "quote": "9.34 Consider metformin as the first-line treatment of hyperglycemia due to mTOR inhibitors. E",
+    "legacy": "",
+    "extra_url": "https://diabetesjournals.org/care/article/49/Supplement_1/S183/163934/",
+    "sources": [
+      "ADA_SOC26_S9_v3_0056_7915d9c7b122",
+      "ADA_SOC26_S9_v3_0057_96319313fdb1"
+    ],
+    "proof": [
+      "71dc64783f472e292b9fd3a11a532b1e9cfbb20d6413b0d4c80a75a6530c2efb",
+      "9a30bd28f84033264f686c1346f4f64a67d2aae658d9216c3606fccd520e1eb9"
+    ]
+  },
+  {
+    "id": "CTX-045",
+    "parent": "",
+    "priority": "P2",
+    "subject": "Personnes en grande précarité",
+    "target": "Repérage du diabète",
+    "predicate": "Population à risque",
+    "statement": "La HAS identifie une population à risque pour le repérage du diabète.",
+    "scope": "La vulnérabilité sociale décrit le contexte du groupe. La phrase ne démontre aucune causalité individuelle et ne suffit pas à fixer un protocole.",
+    "question": "Quelle portée donner à ce repérage dans le contexte local ?",
+    "quote": "Les personnes en situation de grande précarité sont une population à risque de diabète.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "HAS_PARCOURS_DT2_2025_v3_0121_6127ef2704a5"
+    ],
+    "proof": [
+      "e2455300f40b29da58d6beb1e84e661c36a6a434dbf95b14f1b223b9acdfe3e2"
+    ]
+  },
+  {
+    "id": "CTX-079",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Inhibiteurs de SGLT2 pendant le Ramadan",
+    "target": "Hypoglycémie",
+    "predicate": "Risque conditionnel",
+    "statement": "La section 3.8 du guide IDF 2021 décrit un risque faible dans le cadre du jeûne du Ramadan.",
+    "scope": "Faible ne signifie pas nul. Distinguer la molécule seule, les associations de la section 3.9 et la comparaison ADA. Exclure toute consigne de dose.",
+    "question": "Délimiter les situations et traitements concomitants pour lesquels la qualification reste valable.",
+    "quote": "SGLT2 inhibitors have a low risk of hypoglycaemia.",
+    "legacy": "DG-0365",
+    "extra_url": "https://idf.org/media/uploads/2022/12/IDF_DaR_Practical_Guidelines_2021_web.pdf#page=227",
+    "sources": [
+      "IDF_RAMADAN_2021_v3_0247_ebdef9d59dfc",
+      "ADA_SOC26_S9_v3_0035_5d0c9c3d0d5c"
+    ],
+    "proof": [
+      "482ebc73cfc5f2331f049573bd2e334f16e110576801e3db4c38d03bf05b08a2",
+      "75c1b59bcda20585b1307adcfb6882e444aaed1ae741ee5006307aac6580a517"
+    ]
+  },
+  {
+    "id": "CTX-104",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Albuminurie",
+    "target": "Atteinte rénale diabétique",
+    "predicate": "Réserve documentaire",
+    "statement": "La microalbuminurie est présentée comme un marqueur précoce dans le guide marocain de 2013.",
+    "scope": "Le caractère systématiquement premier est contestable. L’ADA 2026 décrit aussi une baisse du DFGe sans albuminurie. Ne pas coder un symptôme ou un diagnostic autonome.",
+    "question": "Faut-il remplacer le superlatif par marqueur possible et distinguer albuminurie et fonction rénale ?",
+    "quote": "La microalbuminurie est le premier signe de néphropathie diabétique.",
+    "legacy": "",
+    "extra_url": "https://diabetesjournals.org/care/article/49/Supplement_1/S246/163914/11-Chronic-Kidney-Disease-and-Risk-Management",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0070_6524c62e2ba2"
+    ],
+    "proof": [
+      "961998db3d0b27ec80e2f787f075ff45d8795b2d61f3caacfde3866e6a10f885"
+    ]
+  },
+  {
+    "id": "CTX-109",
+    "parent": "",
+    "priority": "P2",
+    "subject": "AOMI",
+    "target": "Atteinte athéromateuse diffuse",
+    "predicate": "Manifestation vasculaire",
+    "statement": "Le guide de 2013 décrit l’artériopathie oblitérante des membres inférieurs comme une manifestation d’atteinte athéromateuse diffuse.",
+    "scope": "Une affection vasculaire ne doit pas être classée comme symptôme rapporté. Le passage ne suffit pas à établir une équivalence diagnostique.",
+    "question": "Valider le sens de la relation et la pertinence actuelle du libellé de 2013.",
+    "quote": "L'AOMI est un signe de maladie athéromateuse diffuse.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0089_47d27b8fa6c8"
+    ],
+    "proof": [
+      "ab1f05ce86905fe1fd9f25438ea81fbcdc18bb73f95f981d30cb9a2b26446bea"
+    ]
+  },
+  {
+    "id": "CTX-118",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Macrosomie à la naissance",
+    "target": "Hypoglycémie du nouveau-né",
+    "predicate": "Risque néonatal",
+    "statement": "Le lien de risque appartient à la surveillance du nouveau-né dans la section sur le diabète gestationnel.",
+    "scope": "Conserver le sujet nouveau-né. Distinguer le risque maternel et les critères de surveillance qui suivent dans la source.",
+    "question": "Confirmer la population et les limites actuelles de ce passage de 2013.",
+    "quote": "La macrosomie augmente le risque d’hypoglycémie.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0124_c94fb9187e2f"
+    ],
+    "proof": [
+      "4a23ec1046ba0b9a5189cf2993ab6065283ebe8e39c50f24a4545ea0014e4bc6"
+    ]
+  },
+  {
+    "id": "CTX-141",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Angine de poitrine",
+    "target": "Infarctus du myocarde",
+    "predicate": "Signe possible",
+    "statement": "Le NIDDK cite l’angine de poitrine comme manifestation précoce possible d’un infarctus.",
+    "scope": "Éviter l’équivalence entre toute douleur thoracique et angine. Une possibilité ne détermine ni le diagnostic ni le déclenchement d’une alerte.",
+    "question": "Distinguer le concept clinique du symptôme général de DG-0152 et confirmer le périmètre de sécurité.",
+    "quote": "Angina can also be an early symptom of a heart attack.",
+    "legacy": "DG-0152",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_HEART_v3_0005_e5e5d081baf9"
+    ],
+    "proof": [
+      "36c52aa23d343ecb765d75990040af0460c5dadf0be5088e8af4ba06b6e4f057"
+    ]
+  },
+  {
+    "id": "CTX-158",
+    "parent": "",
+    "priority": "P2",
+    "subject": "Antécédent de diabète gestationnel",
+    "target": "Risque ultérieur de DT2",
+    "predicate": "Antécédent",
+    "statement": "Le NIDDK décrit un risque accru de DT2 plus tard dans la vie après un diabète gestationnel.",
+    "scope": "Le facteur à représenter est l’antécédent. La HAS l’évoque aussi pour le repérage. Ne pas en déduire une évolution certaine ou une fréquence de contrôle.",
+    "question": "Valider le lien temporel et les limites du rapprochement avec le repérage HAS.",
+    "quote": "People with a history of gestational diabetes are at higher risk of developing type 2 diabetes later in life.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_SYMPTOMS_v3_0001_8eadf6eb5bce",
+      "HAS_PARCOURS_DT2_2025_v3_0016_2b40b5b80979"
+    ],
+    "proof": [
+      "030f31f21d9c8f22c32b8395d1e04791da0e92ce95468580aa0324ddb186bd7f",
+      "562d56a767df03b23e16e36730f76f3f3f904739f6b86e02088bc035bfbd8008"
+    ]
+  },
+  {
+    "id": "CTX-173",
+    "parent": "DG-0620",
+    "priority": "P2",
+    "subject": "Rétinopathie diabétique",
+    "target": "Complication microvasculaire",
+    "predicate": "Preuve complémentaire",
+    "statement": "Le guide OMS décrit la rétinopathie diabétique parmi les complications microvasculaires.",
+    "scope": "Le passage concerne le diabète sans restriction au DT2. Le titre a été séparé du texte.",
+    "question": "Confirmer si ce passage renforce la proposition générale existante.",
+    "quote": "Diabetic retinopathy is a highly specific microvascular complication of diabetes.",
+    "legacy": "DG-0620",
+    "extra_url": "",
+    "sources": [
+      "WHO_HEARTS_D_EN_v3_0015_835aea855ae9"
+    ],
+    "proof": [
+      "4fceff199a2c0c4de33b2b19d1736b6a4bed8d42d2108d7390e5b9af71072c96"
+    ]
+  },
+  {
+    "id": "CTX-094",
+    "parent": "DG-0835",
+    "priority": "P1",
+    "subject": "Sulfamides hypoglycémiants",
+    "target": "Risque d’hypoglycémie",
+    "predicate": "Preuve complémentaire",
+    "statement": "Le texte de 2013 qualifie la gravité. Le risque est également cité dans les standards ADA 2026.",
+    "scope": "Remettre la classe médicamenteuse du côté de l’exposition. Ne pas transposer le superlatif de gravité à la fréquence. Distinguer âge et fonction rénale.",
+    "question": "Confirmer les limites du qualificatif et la cohérence avec DG-0119.",
+    "quote": "L’hypoglycémie est l’effet secondaire le plus sérieux associé à l’utilisation des sulfamides hypoglycémiants.",
+    "legacy": "DG-0119 / DG-0835",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0033_65f04aa85fb5",
+      "ADA_SOC26_S6_v3_0020_455a485c0ede"
+    ],
+    "proof": [
+      "45b7071ed44cc36c7020ea8c0f28f72d1aa31c714bf158d80007e1be7a7b204e",
+      "33421482b17ee79bd29e6daa9eaf5b1c8cd8acca43c2aac27aacfe558e531c42"
+    ]
+  },
+  {
+    "id": "CTX-096",
+    "parent": "DG-0004",
+    "priority": "P1",
+    "subject": "Insulinothérapie",
+    "target": "Risque d’hypoglycémie",
+    "predicate": "Preuve complémentaire",
+    "statement": "Le texte de 2013 qualifie la fréquence. L’ADA 2026 confirme la pertinence du risque.",
+    "scope": "La fréquence et la gravité sont deux dimensions séparées. Ne pas déduire une fréquence universelle ni une causalité systématique.",
+    "question": "Conserver le risque seul ou documenter aussi la fréquence dans le contexte de 2013 ? Comparer DG-0003.",
+    "quote": "L’hypoglycémie est l’effet secondaire le plus fréquent associé à l’insulinothérapie.",
+    "legacy": "DG-0003 / DG-0004",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0040_b944ea3b6cc2",
+      "ADA_SOC26_S6_v3_0020_455a485c0ede"
+    ],
+    "proof": [
+      "54d0a0b2ea3bc23a5ba9f1469c4435217d6ca4e5400709e9ec9c904e739552cb",
+      "33421482b17ee79bd29e6daa9eaf5b1c8cd8acca43c2aac27aacfe558e531c42"
+    ]
+  },
+  {
+    "id": "CTX-122",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Jeûne autour d’un examen avec contraste iodé",
+    "target": "Hypoglycémie",
+    "predicate": "Situation à risque",
+    "statement": "Le risque cité concerne le jeûne dans le contexte des examens avec produit de contraste iodé.",
+    "scope": "Le jeûne est la circonstance exposante. La source ne permet pas d’attribuer cet effet au produit ni d’extrapoler au Ramadan.",
+    "question": "Le contexte procédural de 2013 est-il encore applicable localement ?",
+    "quote": "le jeûne expose aux accidents hypoglycémiques.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0135_671cd1f7ecf3"
+    ],
+    "proof": [
+      "e60f7ac94345aaff14c47c923393ac2b2a9e30662a81ee95a1fb93b03309238e"
+    ]
+  },
+  {
+    "id": "CTX-124",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Corticothérapie chez une personne diabétique",
+    "target": "Surveillance glycémique",
+    "predicate": "Surveillance",
+    "statement": "Le guide de 2013 décrit une surveillance renforcée sous corticoïdes.",
+    "scope": "Conserver le contexte du traitement, de l’équilibre glycémique et de l’exposition. L’ADA signale aussi les limites d’une mesure matinale isolée. Aucune adaptation automatique.",
+    "question": "Déterminer quelles réserves sont nécessaires pour une formulation documentaire actuelle.",
+    "quote": "La prescription de corticoïdes justifie une intensification de l’auto surveillance glycémique.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "MSPS_RBP_DT2_2013_v3_0138_4eeee4952b4b",
+      "ADA_SOC26_S9_v3_0064_dc6426f227a2"
+    ],
+    "proof": [
+      "0428b397e2abf19d3d705c9a7ca9c23f671c81fe9e78598a4597e5091f8f8a57",
+      "6ce19c46abb556ebdfb09f6ba835894624eaeec4421e4ebb5f06e4def2f00b24"
+    ]
+  },
+  {
+    "id": "CTX-131",
+    "parent": "",
+    "priority": "P2",
+    "subject": "Œdème maculaire diabétique",
+    "target": "Autres signes de rétinopathie",
+    "predicate": "Association",
+    "statement": "Le NIDDK décrit une coexistence habituelle avec d’autres signes de rétinopathie diabétique.",
+    "scope": "Le texte ne décrit ni un examen de dépistage ni une condition nécessaire. Le contexte est celui de l’œdème maculaire diabétique.",
+    "question": "Valider une association descriptive ou conserver uniquement la mention documentaire.",
+    "quote": "Macular edema usually develops in people who already have other signs of diabetic retinopathy.",
+    "legacy": "",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_EYES_v3_0001_9aa17a8190bd"
+    ],
+    "proof": [
+      "09a5ec0ad9e771888cecc29a6b8bc4b12e9e52923a873ae508e79d134ce7253c"
+    ]
+  },
+  {
+    "id": "CTX-167",
+    "parent": "",
+    "priority": "P2",
+    "subject": "Diabète",
+    "target": "Perte visuelle permanente",
+    "predicate": "Complication possible",
+    "statement": "L’OMS décrit une possible perte visuelle permanente liée à une atteinte des vaisseaux de l’œil.",
+    "scope": "La source ne précise aucun sous-type. Ne pas classer la perte visuelle comme signe spécifique du DT2. DG-0229 reste archivé.",
+    "question": "Confirmer le mécanisme et la portée générale ou conserver ce texte comme information uniquement.",
+    "quote": "Diabetes can cause permanent vision loss by damaging blood vessels in the eyes.",
+    "legacy": "DG-0229 (archive)",
+    "extra_url": "",
+    "sources": [
+      "OMS_DIABETES_EN_v3_0001_6484eadd896b",
+      "NIDDK_EYES_v3_0001_9aa17a8190bd"
+    ],
+    "proof": [
+      "9ab75c9231ce8ac7003485b9caa1753a72f0232994eda2a3405d140aab2c84af",
+      "09a5ec0ad9e771888cecc29a6b8bc4b12e9e52923a873ae508e79d134ce7253c"
+    ]
+  },
+  {
+    "id": "CTX-H06",
+    "parent": "",
+    "priority": "P1",
+    "subject": "Hypoglycémie sévère sans autonomie de traitement",
+    "target": "Glucagon",
+    "predicate": "Urgence protégée",
+    "statement": "Le passage NIDDK situe le glucagon dans le contexte d’une hypoglycémie sévère que la personne ne peut pas traiter seule.",
+    "scope": "Le texte ne désigne pas un type de diabète. La section ADA précise les circonstances d’utilisation. Pas de posologie, de nouvelle règle ou de réactivation de DG-0192.",
+    "question": "Examiner séparément les conditions d’intervention et le circuit de sécurité applicable.",
+    "quote": "Glucagon—a hormone that raises blood glucose levels—is the best way to treat severely low blood glucose.",
+    "legacy": "DG-0192 (écarté)",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_HYPO_EN_v3_0006_5d96cc9c825b",
+      "ADA_SOC26_S6_v3_0031_83c7acc31e36"
+    ],
+    "proof": [
+      "953a761d397ae13c32f884de21a6a372578dcfa5d2efbc7c6e548300a1939402",
+      "d9b65ade72513e5575562adeb3d4843ab8e202bfff5071effd05f3c9d1b8d5b4"
+    ]
+  },
+  {
+    "id": "CTX-H07",
+    "parent": "DG-0376",
+    "priority": "P1",
+    "subject": "Greffe d’îlots pancréatiques",
+    "target": "DT1 dans des situations sélectionnées",
+    "predicate": "Preuve complémentaire",
+    "statement": "Le NIDDK décrit une intervention spécialisée pour certaines personnes avec DT1 ayant des difficultés de contrôle glycémique.",
+    "scope": "Distinguer greffe d’îlots, greffe du pancréas et médicament. Les critères spécialisés et les contraintes du traitement doivent rester explicites.",
+    "question": "Confirmer les critères et les réserves de la proposition existante à la lumière de l’ADA.",
+    "quote": "Pancreatic islet transplantation is a treatment for type 1 diabetes in people who struggle to manage their blood glucose levels.",
+    "legacy": "DG-0376",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_INSULIN_EN_v3_0008_6bd9a7c0fb19",
+      "ADA_SOC26_S9_v3_0016_bcd889fe041b"
+    ],
+    "proof": [
+      "dfa8ab458183bfb6c941483266e2b407ac632c1d444fb492996ecbe7b95ba9dc",
+      "1ec19e0b4211926960549568b261f78c853dea855f1b33bdf1d8ad83b5b688f5"
+    ]
+  },
+  {
+    "id": "CTX-H08",
+    "parent": "",
+    "priority": "P2",
+    "subject": "Maladie rénale diabétique",
+    "target": "Atteinte rénale attribuée au diabète",
+    "predicate": "Définition",
+    "statement": "La définition du NIDDK réserve ce terme à une maladie rénale attribuée au diabète.",
+    "scope": "La coexistence de deux maladies ne démontre pas leur lien causal. Le passage ne désigne pas le DT2. DG-0144 reste archivé.",
+    "question": "Valider la définition et préciser les limites de l’attribution étiologique.",
+    "quote": "Diabetic kidney disease is a type of kidney disease caused by diabetes.",
+    "legacy": "DG-0144 (archive)",
+    "extra_url": "",
+    "sources": [
+      "NIDDK_KIDNEY_EN_v3_0000_d6a2ab05c249"
+    ],
+    "proof": [
+      "63478d043ba69a9b717889438edbf9dfb8ec25489f554d660eabe6b0a423ccd4"
+    ]
+  }
+]

@@ -2,6 +2,7 @@
 Only used after emergency, intent, and retrieval checks. No stored medical answers.
 """
 import re
+from hashlib import sha256
 from .emergency import normalize
 
 
@@ -60,16 +61,31 @@ def supported(question, lang):
     return bool(topic(question, lang) or outline(question, lang))
 
 
-def assemble(question, lang, by_id):
+def assemble(question, lang, by_id, style="standard"):
     """Require every section and keep each quote bound to its live passage."""
     plan = outline(question, lang)
     parts, note = plan or ((question,), "")
+    # Only add context that can be reproduced verbatim from the active corpus.
+    if not plan and style=="detailed":
+        topic_id=topic(question,lang)
+        if topic_id in ("1","2","gestational"):
+            parts=(question,"diabète" if lang=="fr" else "diabetes")
+        elif topic_id in ("symptoms","risk","organs"):
+            parts=(question,"diabète de type 2" if lang=="fr" else "type 2 diabetes") if "2" in question else (question,"diabète" if lang=="fr" else "diabetes")
     passages, quotes, sections = [], [], []
     for part in parts:
         hit = extract(part, lang, by_id)
         if not hit:
+            if not plan and sections:
+                break
             return None
         passage, text, quote = hit
+        if style=="simple" and topic(question,lang) in ("general","2") and "\n" in text:
+            # The first complete sentence is the definition. Keep warnings and lists intact.
+            first=text.splitlines()[0]
+            literal=first.replace(" [1].",".")
+            if quote.startswith(literal) and not re.search(r"\b(?:except|sauf|unless|si|if)\b",normalize(quote)):
+                text,quote=first,literal
         if not quote or quote not in passage["texte"] or "[1]" not in text:
             return None
         if passage not in passages:
@@ -118,6 +134,76 @@ START={
           "2":("Type 2 diabetes affects",2),"gestational":("Gestational diabetes is hyperglycaemia",2),
           "risk":("Factors that contribute to developing type 2 diabetes",1)}
 }
+
+# French summaries of exact public NIDDK passages. Any source change invalidates
+# the mapping. These are candidate claims, never returned without verification.
+_FR_PUBLIC = {
+    "e6543cab2371e26eaa816094efaf4b28009e875f06dfd7a7a36e943b2bba1956":
+        ("L’organisme transforme les glucides des aliments en glucose, ce qui peut augmenter la glycémie",),
+    "722442cfa6bdfa501acdd98b878c7f2c1c0e03486fe50ec2ea062120264bd04d":
+        ("Une hypoglycémie peut persister pendant des heures ou des jours après l’activité physique",
+         "Le risque d’hypoglycémie est plus élevé chez les personnes qui prennent de l’insuline ou certains autres médicaments contre le diabète, comme les sulfamides hypoglycémiants"),
+    "3f4d7c0c7afec7f88b6a17445e786d1e607a2f26011450c699e2d971168c8528":
+        ("Dormir trop ou trop peu peut augmenter la glycémie",),
+    "11c11856180593675420b7d09889f16af4a6592f87c67eb1693473bf7a317135":
+        ("L’activité physique peut aider à faire baisser la glycémie",),
+    "d0c10337baf776c1e64bee1ddabc578b9f060ba346d9a6e1d1913e83c9468ba8":
+        ("Un sommeil suffisant peut améliorer l’humeur, le niveau d’énergie et la glycémie",),
+}
+
+
+_FR_DETAIL = {
+    "e6543cab2371e26eaa816094efaf4b28009e875f06dfd7a7a36e943b2bba1956":
+        ("Certains fruits, les haricots et les légumes riches en amidon, comme les pommes de terre et le maïs, contiennent plus de glucides que d’autres aliments",),
+    "3f4d7c0c7afec7f88b6a17445e786d1e607a2f26011450c699e2d971168c8528":
+        ("Les habitudes de sommeil peuvent aussi influencer la santé mentale, et inversement",),
+    "11c11856180593675420b7d09889f16af4a6592f87c67eb1693473bf7a317135":
+        ("L’activité physique peut aussi aider à réduire la tension artérielle et le taux de cholestérol",),
+}
+
+
+def public_claims(excerpts,style="standard"):
+    lines=[]
+    for n,p in enumerate(excerpts,1):
+        digest=sha256(p["texte"].encode("utf-8")).hexdigest()
+        if digest not in _FR_PUBLIC:
+            return None
+        sentences=_FR_PUBLIC[digest]
+        if style=="detailed":
+            sentences+=_FR_DETAIL.get(digest,())
+        if style=="simple" and digest=="722442cfa6bdfa501acdd98b878c7f2c1c0e03486fe50ec2ea062120264bd04d":
+            # Keep both the duration and the medication qualification.
+            sentences=("Après une activité physique, la glycémie peut rester trop basse pendant des heures ou des jours",
+                       "Ce risque est plus élevé avec l’insuline ou certains autres médicaments contre le diabète")
+        lines.extend(f"{sentence} [{n}]." for sentence in sentences)
+    return "\n".join(lines) or None
+
+
+def type_one_symptoms(question, lang, by_id):
+    """Keep the WHO general list distinct from NIDDK's type-specific onset."""
+    q=" ".join(normalize(question).strip(" .?!").split())
+    if not re.fullmatch(r"(?:(?:quels sont |c'est quoi )?(?:les )?(?:symptomes|signes) (?:du |de )?diabete (?:de )?type 1|"
+                        r"(?:what are )?(?:the )?(?:symptoms of type 1 diabetes|type 1 diabetes symptoms))",q):
+        return None
+    general=extract("symptômes du diabète" if lang=="fr" else "symptoms of diabetes",lang,by_id)
+    if not general:
+        return None
+    who,body,quote=general
+    title="Les symptômes du diabète comprennent :" if lang=="fr" else "Symptoms of diabetes include:"
+    if title not in body or title not in quote:
+        return None
+    onset="Symptoms of type 1 diabetes usually develop quickly, over a few days or weeks."
+    for p in by_id.values():
+        if p["metadata"].get("doc_id")!="NIDDK_SYMPTOMS" or "\n\n"+onset not in p["texte"]:
+            continue
+        # Only translate this exact source sentence. The verifier also checks
+        # the translated sentence separately against the live English excerpt.
+        line=("Les symptômes du diabète de type 1 apparaissent généralement rapidement, en quelques jours ou semaines."
+              if lang=="fr" else onset)
+        return ([p,who],line[:-1]+" [1].\n\n"+body[body.index(title):].replace("[1]","[2]"),
+                [onset,quote[quote.index(title):]])
+    return None
+
 
 def extract(question,lang,by_id):
     key=topic(question,lang)

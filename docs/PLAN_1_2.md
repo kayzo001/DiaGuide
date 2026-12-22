@@ -4,7 +4,7 @@ Décisions techniques du 18 décembre 2026. Le document Word 1.1 du projet reste
 
 ## Choix d’interface
 
-L’équipe conserve Streamlit pour cette itération, conformément à la décision du porteur du projet. Le cahier des charges et le plan interne 1.1 mentionnent Streamlit. Une autre copie 1.1 mentionne React. Les écrans de discussion et d’administration resteront en Python pendant cette phase. Toute migration future devra être décidée séparément.
+La discussion et l’espace médical utilisent désormais deux interfaces React distinctes. Les services Python restent responsables de la recherche, des contrôles médicaux et des autorisations. Le mode de revue isolée interdit la publication côté API.
 
 ## Livrables et critères
 

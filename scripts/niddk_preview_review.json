@@ -1,0 +1,64 @@
+{
+  "stylesheet": "https://www.niddk.nih.gov/_ux/niddk/9.40.0/styles/niddk-web.css",
+  "stylesheet_sha256": "92adba2381b963ba4c031bc4e54b6ace3d1496feb4df6f841eeb372baa3e4b47",
+  "sources": {
+    "NIDDK_A1C_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test",
+      "reviewed": "April 2018",
+      "html_sha256": "bb9fa574c5878ca27fc24c142dd4f3e61533aad5206b687b3e7128702f60d46a",
+      "passages": {
+        "NIDDK_A1C_EN_v3_0001_4d176517692a": "acaf4e8d586c78ec6db936ceb2754aba1ade7bd244f18fe77d9ccc8e652d4bc2",
+        "NIDDK_A1C_EN_v3_0002_939ea37196be": "5f2f2c4cd41c95e19b53c17180d5de0a889d443d6928598ff8a112cefcbfacc4",
+        "NIDDK_A1C_EN_v3_0004_8447113987f0": "456a1c98debc8068eed6b37030f75a3f582102f6bb9eb554808853db0c72c27c",
+        "NIDDK_A1C_EN_v3_0005_ab2f2a4c4f79": "d2542017b098397b9177b0b82480ba6b03f6adea905f4ff2f5dab38dba24cd03",
+        "NIDDK_A1C_EN_v3_0006_52fd78dacfe8": "2c327f14c9d3f272b996a91479893134f7c4c4dc605f65184ebc311f0c94e6ee",
+        "NIDDK_A1C_EN_v3_0007_13fd08351044": "bb62fc037c289be08778e86c2652d2ae6fe951462b2e799d73281f938611df45"
+      }
+    },
+    "NIDDK_GDM_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/gestational/tests-diagnosis",
+      "reviewed": "May 2017",
+      "html_sha256": "e0cd9f2649f81a58aebb1bd36f62d5a8d4595085cebafe45cf9773eb9e31539b",
+      "passages": {
+        "NIDDK_GDM_EN_v3_0001_8acc9f2b4903": "423d85d86fdd7fb98b45355c12159d1e7e49220a61a58b3df686a0fce967e2d2"
+      }
+    },
+    "NIDDK_HYPO_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/low-blood-glucose-hypoglycemia",
+      "reviewed": "July 2021",
+      "html_sha256": "1168603d23ca15ee7a1ccc017fac36096df1c6acd1d60c5657f14e816d752eef",
+      "passages": {
+        "NIDDK_HYPO_EN_v3_0001_a60c3a44a768": "33b57128ffecd4ff6893b0d8f8c49b150b1159dffb586daeb17c0e51461bacc3"
+      }
+    },
+    "NIDDK_INSULIN_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/insulin-medicines-treatments",
+      "reviewed": "March 2022",
+      "html_sha256": "e141c6aeb49d86d270b23215a769112d3195e8fee433067c3ec4e33786307510",
+      "passages": {
+        "NIDDK_INSULIN_EN_v3_0004_c6b8802ded3d": "5c13021ce468c86b7c5106b607d4733c23bcbc7fdcc4384ed2d15cbb83c046a8",
+        "NIDDK_INSULIN_EN_v3_0005_7a92e76e6f30": "13710950c473ee1814092ea91886f4468d81b837075e32ebdcf4abcd7bdb505e",
+        "NIDDK_INSULIN_EN_v3_0006_0e87374344ab": "1cf3c10319df421db210ef27561a3f41183f11530824c9e787bc21224b077c9a"
+      }
+    },
+    "NIDDK_KIDNEY_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/diabetic-kidney-disease",
+      "reviewed": "February 2017",
+      "html_sha256": "dcd3c566ee0fdd7fa0b849557a8abcbbffaab386282eaa48a7692af05ad0af27",
+      "passages": {
+        "NIDDK_KIDNEY_EN_v3_0004_2c913909aba3": "0b7cd5ab35c60bfc9c650c592eb0c6a63b7ea5d3614f8eb964f3572bafcc14ce"
+      }
+    },
+    "NIDDK_TESTS_EN": {
+      "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+      "reviewed": "July 2022",
+      "html_sha256": "e51fe93c567754907cf47a4ee6688abe027fdfcbea2732e93fd00db3298b7dc1",
+      "passages": {
+        "NIDDK_TESTS_EN_v3_0000_504aaa6d5eff": "f7531039f4f21fb21dd599f62b3b888c6b67cd649cb01375699eedc01e88d1f0",
+        "NIDDK_TESTS_EN_v3_0001_186a15d46265": "36b8cc5e8b6d0b828ba43d4c3a9e15b3905b577bb29e178f15a632acea970709",
+        "NIDDK_TESTS_EN_v3_0002_8da5aa746e73": "7eb4a0f8f38ef9ec8fe314dc60e10d0a87e9f5078f397b7cbb322a9f78484414",
+        "NIDDK_TESTS_EN_v3_0005_ddf3c6c22c97": "e29d7e5fbd66b2dc6516c0e83558e24a082ba59831deb8c066a4e2183ecde611"
+      }
+    }
+  }
+}

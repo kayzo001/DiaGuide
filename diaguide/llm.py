@@ -7,7 +7,8 @@ import math
 
 import requests
 
-from . import config
+import json
+from . import config, progress
 
 # Only vectors for published source passages. Never cache questions, answers,
 # classifications or generated claim embeddings across conversations.
@@ -78,7 +79,8 @@ def embed(texts: list[str], model: str | None = None) -> tuple[list[list[float]]
         groups = [embed(texts[i:i+16],model) for i in range(0,len(texts),16)]
         return [v for group,_ in groups for v in group], sum(n for _,n in groups)
     r = requests.post(f"{config.OLLAMA_URL}/api/embed", json={"model": model or config.EMBED_MODEL, "input": texts,
-                      "truncate": False, "options": _compute_options(config.EMBED_NUM_GPU)}, timeout=300)
+                      "truncate": False, "keep_alive": config.MODEL_KEEP_ALIVE,
+                      "options": _compute_options(config.EMBED_NUM_GPU)}, timeout=300)
     r.raise_for_status()
     d = r.json()
     return d["embeddings"], d.get("prompt_eval_count", 0)
@@ -88,7 +90,8 @@ def chat(messages: list[dict], model: str | None = None, json_mode: bool = False
     body = {
         "model": model or config.LLM_MODEL,
         "messages": messages,
-        "stream": False,
+        "stream": progress.listener.get() is not None,
+        "keep_alive": config.MODEL_KEEP_ALIVE,
         "options": {"temperature": config.LLM_TEMPERATURE if temperature is None else temperature,
                     "num_ctx": config.LLM_NUM_CTX, "seed": 42,
                     **_compute_options(config.LLM_NUM_GPU)},
@@ -99,13 +102,47 @@ def chat(messages: list[dict], model: str | None = None, json_mode: bool = False
     elif json_mode:
         body["format"] = "json"
     for attempt in range(3):  # Ollama can return 500 while it swaps models in memory
-        r = requests.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=600)
+        progress.stage()
+        options = {"stream": True} if body["stream"] else {}
+        r = requests.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=600, **options)
         if r.status_code < 500 or attempt == 2:
             break
+        r.close()
         time.sleep(5 * (attempt + 1))
     if not r.ok:
+        r.close()
         raise RuntimeError(f"Ollama {r.status_code}")
+    if body["stream"]:
+        pieces = []
+        with r:
+            for line in r.iter_lines(chunk_size=64):
+                progress.stage()
+                if not line:
+                    continue
+                item = json.loads(line)
+                if "error" in item:
+                    raise RuntimeError("Ollama generation failed")
+                pieces.append(item["message"]["content"])
+                if item.get("done"):
+                    return "".join(pieces)
+        raise RuntimeError("Incomplete generation")
     return r.json()["message"]["content"]
+
+
+def preload():
+    """Load local models with the same runner settings as the first question."""
+    if config.PRELOAD_MODELS not in ("auto", "1", "true"):
+        return
+    if config.PRELOAD_MODELS=="auto" and (config.MEMORY_GIB<12 or config.LLM_NUM_GPU!=0
+            or config.LLM_MODEL!="qwen2.5:7b" or config.MODEL_KEEP_ALIVE in ("0","0s")):
+        return
+    # Empty messages load weights without asking for a generated completion.
+    body={"model":config.LLM_MODEL, "messages":[], "stream":False,
+          "keep_alive":config.MODEL_KEEP_ALIVE,
+          "options":{"num_ctx":config.LLM_NUM_CTX, **_compute_options(config.LLM_NUM_GPU)}}
+    response=requests.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=(2,120))
+    response.raise_for_status()
+    embed(["DiaGuide"])
 
 
 def installed_models() -> list[str]:

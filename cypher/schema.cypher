@@ -27,4 +27,5 @@ CREATE CONSTRAINT version_hash IF NOT EXISTS FOR (n:VersionRevue) REQUIRE n.hash
 CREATE CONSTRAINT trace_id IF NOT EXISTS FOR (n:TraceRevue) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT medical_id IF NOT EXISTS FOR (n:AvisMedical) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT concept_id IF NOT EXISTS FOR (n:ConceptRevue) REQUIRE n.key IS UNIQUE;
+CREATE CONSTRAINT edition_key IF NOT EXISTS FOR (n:EditionGuide) REQUIRE n.key IS UNIQUE;
 CREATE INDEX review_statement IF NOT EXISTS FOR (n:VersionRevue) ON (n.skey,n.predicate,n.tkey);

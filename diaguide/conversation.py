@@ -2,7 +2,7 @@
 import re
 
 from .emergency import normalize
-from . import factsheet, terminology
+from . import factsheet, terminology, language
 
 
 def medicines(text):
@@ -19,6 +19,11 @@ def medicines(text):
     return hits
 
 _ALIASES = {
+    "symptms":"symptômes", "simptome":"symptômes", "sympt":"symptômes",
+    "diabett":"diabète", "glysemi":"glycémie",
+    "kels":"quels", "kelles":"quelles", "keski":"qu'est-ce qui",
+    "pquoi":"pourquoi", "pkoi":"pourquoi", "komen":"comment", "komment":"comment",
+    "bcp":"beaucoup", "tjrs":"toujours", "jsais":"je sais", "jveux":"je veux",
     "diabete":"diabète", "diabet":"diabète", "diabte":"diabète", "diabette":"diabète",
     "diabthe":"diabète", "diabetique":"diabétique", "diabetik":"diabétique",
     "symptome":"symptômes", "symptomes":"symptômes", "symptomees":"symptômes",
@@ -53,10 +58,20 @@ def _word(m):
 
 
 def clean(text):
+    translated=language.alias(text)
+    if translated:
+        text=translated
     text=text.strip().replace("’","'")
-    text=re.sub(r"\b(?:c|cest|c est)\s+(?:koi|quoi)\b","c'est quoi",text,flags=re.I)
+    text=re.sub(r"(?i)\b(?:c[ ']*est|c) (?:kwa|koi|quoi)\b","c'est quoi",text)
+    text=re.sub(r"(?i)\b(?:diab|diabète|diabete) (?:t|type ?)([12])\b",r"diabète de type \1",text)
+    text=re.sub(r"(?i)\bdt ([12])\b",r"diabète de type \1",text)
+    text=re.sub(r"(?i)\b(?:effets? sec(?:ondaires?)?|effets? ind[eé]sirables?)\b","effets secondaires",text)
+    text=re.sub(r"(?i)\bc est\s+(?:koi|quoi)\b","c'est quoi",text)
     text=re.sub(r"\b(?:dt[12]|[^\W\d_]{2,})\b",_word,text,flags=re.I)
-    text=re.sub(r"^(?:slt|salut|bonjour|bjr|merci|ok|bonsoir)[ ,!]+","",text,flags=re.I)
+    text=re.sub(r"^(?:slt|salut|bonjour|bjr|bsr|cc|merci|ok|bonsoir)[ ,!]+","",text,flags=re.I)
+    text=re.sub(r"^(?:tu peux me dire |dis.moi |tu sais )(?=c'est quoi|quels|quelles|comment|pourquoi)","",text,flags=re.I)
+    text=re.sub(r"^c'est quoi (?:les |des )?(?:symptômes|signes) (?:du |de )?diabète\b","symptômes du diabète",text,flags=re.I)
+    text=re.sub(r"^(?:quels|quelles) (?:sont|st) (?:les )?(symptômes|signes) (?:du |de )?diabète\b",r"\1 du diabète",text,flags=re.I)
     text=re.sub(r"^(?:g|jai|j ai) (?=(?:le|du|une?|la|des|mal|tres|très|soif) )","j'ai ",text,flags=re.I)
     text=re.sub(r"[, ]+s'il (?:te|vous) plaît([ ?.!\s]*)$",r"\1",text,flags=re.I)
     text=re.sub(r"\btype([12])\b",r"type \1",text,flags=re.I)
@@ -67,7 +82,7 @@ def clean(text):
     return text.strip() or "?"
 
 
-_TOPIC = re.compile(r"\b(?:diabete(?: (?:de )?(?:type )?[12]| gestationnel)?|metformine|insuline|hypoglycemie|hyperglycemie|prediabete|hba1c)\b")
+_TOPIC = re.compile(r"\b(?:diabete(?: (?:de )?(?:type )?[12]| gestationnel)?|metformine|insuline|hypoglycemie|hyperglycemie|prediabete|hba1c|glycemie|neuropathie|retinopathie|nephropathie|insulinoresistance)\b")
 _FOLLOW = re.compile(r"(?:(?:et|sinon) )?(?:pour )?(?:(?:les|des|ses|leurs|le|la) )?(symptomes|signes|causes|complications|facteurs de risque|prevention|traitements?|effets secondaires|yeux|pieds|reins|coeur|enfants|adultes|type [12]|ca sert a quoi|comment le prevenir|comment l'eviter)")
 _ACCENTS={"symptomes":"symptômes","prevention":"prévention","coeur":"cœur"}
 
@@ -162,16 +177,215 @@ def faithful_rewrite(original, rewritten):
 
 def memory_excerpt(history,question):
     """Bound rewrite latency. Keep recent exchanges and relevant older user questions."""
-    terms=set(re.findall(r"\b\w{4,}\b",normalize(question)))
+    def cues(text):
+        normalized=key(clean(text))
+        ignored={"pour","avec","dans","quoi","comment","quels","quelles","what","about","that","does","this"}
+        return (set(re.findall(r"\b\w{4,}\b",normalized))-ignored,
+                set(_TOPIC.findall(normalized))|medicines(normalized))
+    terms,subjects=cues(question)
     older=[]
     for index,turn in enumerate(history[:-4]):
         if turn.get("role")!="user":
             continue
-        text=normalize(turn["content"])
-        similarity=len(terms.intersection(re.findall(r"\b\w{4,}\b",text)))
-        older.append((similarity, bool(_TOPIC.search(text)), index))
+        words,topics=cues(turn["content"])
+        similarity=len(terms & words)+4*len(subjects & topics)
+        older.append((similarity, bool(topics), index))
     top=sorted(i for _,_,i in sorted(older,reverse=True)[:3])
     return [history[i] for i in top]+history[-4:]
+
+
+_FIX = re.compile(
+    r"(?:(?:non|pardon|desole|oups)[, ]+)?"
+    r"(?:je (?:voulais dire|parlais (?:de|du)|me suis trompe[e]?)|en fait(?: c'est)?|"
+    r"je (?:pensais (?:a|au)|parle (?:de|du))|je corrige|c'etait|rectification|"
+    r"correction|plutot|non|pardon)[ ,:]+(?:le |la |l')?"
+    r"(.+?)(?:[, ]+(?:et )?pas (?:le |la |l')?(.+))?"
+)
+_PLAIN = re.compile(r"(?:(?:tu peux |peux.tu )?(?:explique(?:.moi)?|expliquer|reformule|reformuler|redis) )?"
+                    r"(?:plus simple(?:ment)?|en (?:mots|termes) simples|sans jargon|en clair)|j'ai (?:rien|pas) (?:compris|pige)")
+_VAGUE = re.compile(r"(?:et )?(?:ca|cela|c'est grave|c'est dangereux|combien|pourquoi|apres|c'est quoi|c'est quoi ca|comment ca marche|ca veut dire quoi|lequel|laquelle|symptomes de quoi)")
+
+
+def _repair(q,history):
+    """Build a replacement from known names and intents only."""
+    fix=_FIX.fullmatch(q)
+    if not fix:
+        return None
+    def canonical(value):
+        if re.fullmatch("type [12]",value):
+            return "diabete de "+value
+        if _TOPIC.fullmatch(value):
+            return value
+        return next((m for m in medicines(value) if key(m)==value),None)
+    target=canonical(fix[1])
+    if not target or (fix[2] and not canonical(fix[2])):
+        return None
+    if fix[2] and canonical(fix[2])==target:
+        return ""
+    for turn in reversed(history):
+        if turn.get("role")!="user":
+            continue
+        prior=key(clean(turn["content"]))
+        if _ACK.fullmatch(prior):
+            continue
+        scope=_MODIFIER.fullmatch(prior)
+        base=scope[1] if scope else prior
+        intents=re.findall(r"\b(?:symptomes|signes|causes|facteurs de risque|prevention|complications|effets secondaires|traitements?)\b",base)
+        if len(intents)==1 and not re.search(r"\d|\b(?:sans|pas|si|sauf|pendant|chez|avec|pour|dose|mg|je|ma|mon|enfant\w*|enceinte\w*)\b|[?;]",re.sub(r"\btype [12]\b","",base)):
+            revised=_simple(intents[0],[dict(role="user",content=target)])
+            if revised:
+                return revised.rstrip(" ?")+(" "+scope[2] if scope else "")+" ?"
+        if re.match(r"(?:a quoi sert|ca sert a quoi)",base):
+            return _simple("ca sert a quoi",[dict(role="user",content=target)])
+        break
+    return clean(target)
+
+
+def clarification(question,history,lang):
+    if lang=="en":
+        return "Which condition, medicine or term do you mean, and what would you like to know about it?"
+    for turn in reversed(history):
+        if turn.get("role")!="user":
+            continue
+        prior=clean(turn["content"])
+        drugs=sorted(medicines(prior))
+        names=drugs if len(drugs)>1 else user_topics([dict(role="user",content=prior)])
+        if len(names)==2:
+            return f"Quel sujet souhaitez-vous aborder, « {clean(names[0])} » ou « {clean(names[1])} » ?"
+        if names:
+            break
+    if "effets" in key(question):
+        return "De quel médicament souhaitez-vous connaître les effets secondaires ?"
+    return "De quel sujet parlez-vous ? Précisez le type de diabète, le médicament ou le problème concerné."
+
+
+_RETURN = re.compile(r"(?:revenons|retour|reviens|on revient) (?:au|a|sur) (?:le |la |l')?"
+                     r"(.+?)(?:[, :]+(?:et )?(?:les |la |ses )?(symptomes|causes|signes|complications|"
+                     r"effets secondaires|prevention|facteurs de risque|traitements?|reins|yeux|pieds))?")
+_MORE = re.compile(r"(?:tu peux |peux.tu )?(?:developpe|developper|precise|plus de details|en detail|"
+                   r"explique(?:.moi)? (?:plus|davantage)|dis.m'en plus|et plus precisement)")
+
+
+def _redirect(q,history):
+    # Only resolve an explicit, named topic. Do not copy unrestricted history.
+    back=_RETURN.fullmatch(q)
+    if back and (_TOPIC.fullmatch(back[1]) or re.fullmatch("type [12]",back[1]) or
+                 any(key(m)==back[1] for m in medicines(back[1]))):
+        name=clean(("diabete de " if back[1].startswith("type ") else "")+back[1])
+        return _simple(back[2],[dict(role="user",content=name)]) if back[2] else name
+    # Also accept "pas le type 2, le type 1" without altering other negations.
+    reverse=re.fullmatch(r"(?:non[, ]+)?pas (?:le )?((?:diabete de )?type [12])[, ]+(?:mais )?(?:le )?((?:diabete de )?type [12])",q)
+    if reverse:
+        return _repair("correction "+reverse[2]+" pas "+reverse[1],history)
+    return _repair(q,history)
+
+
+def english(text,history):
+    """Resolve only named, unqualified educational intents from user messages."""
+    q=key(text)
+    if q in {"causes","complications"}:
+        prior=next((key(m["content"]) for m in reversed(history) if m.get("role")=="user"),"")
+        if not re.search(r"\b(?:what|how|why|diabetes|i meant)\b",prior):
+            return None
+    fix=re.fullmatch(r"(?:(?:no|sorry)[, ]+)?(?:i meant|i mean|actually|correction)[ ,:]+(?:the )?type ([12])(?: diabetes)?(?:,? not type ([12]))?",q)
+    intent=r"(symptoms|signs|risk factors|complications|causes)"
+    follow=re.fullmatch(r"(?:and |what about |what are )?(?:the |its )?"+intent,q)
+    if not fix and not follow:
+        return None
+    for turn in reversed(history):
+        if turn.get("role")!="user":
+            continue
+        prior=key(turn["content"])
+        if prior in ("thanks","thank you","ok","okay"):
+            continue
+        if re.search(r"\b(?:with|if|during|without|in|my|child\w*|adult\w*|pregnan\w*|except|unless)\b",prior):
+            return ""
+        old_fix=re.fullmatch(r"(?:(?:no|sorry)[, ]+)?(?:i meant|i mean|actually|correction)[ ,:]+(?:the )?type ([12])(?: diabetes)?(?:,? not type [12])?",prior)
+        types=set(re.findall(r"\btype ([12])\b",prior))
+        if old_fix:
+            types={old_fix[1]}
+        elif "diabetes" in prior and not re.fullmatch(
+            r"(?:(?:what is|what are|what causes|tell me about) )?(?:the )?"
+            r"(?:(?:symptoms|signs|risk factors|complications|causes) (?:of|for) )?"
+            r"(?:type [12] )?diabetes(?: type [12])?(?: symptoms| signs| complications| risk factors| causes)?",prior
+        ):
+            return ""
+        elif fix and "diabetes" not in prior and not re.fullmatch(
+            r"(?:and |what about |what are )?(?:the |its )?"+intent,prior
+        ):
+            return ""
+        if len(types)>1 or (fix and fix[1]==fix[2]):
+            return ""
+        if fix:
+            last=re.search(intent,prior)
+            if not last:
+                return f"What is type {fix[1]} diabetes?"
+            types={fix[1]}
+            term=last[1]
+        elif "diabetes" in prior or old_fix:
+            term=follow[1]
+        elif re.fullmatch(r"(?:and |what about |what are )?(?:the |its )?"+intent,prior):
+            continue
+        else:
+            return None
+        topic=("type "+types.pop()+" " if types else "")+"diabetes"
+        return "What are the "+term+(" for " if term=="risk factors" else " of ")+topic+"?"
+    return f"What is type {fix[1]} diabetes?" if fix else ""
+
+
+_SWITCH = re.compile(r"(?:(?:et|sinon) )?(?:(?:la )?meme (?:chose|question)|idem|pareil|c'est pareil)?"
+                     r" *(?:pour |avec |concernant |chez )?(?:le |la )?(l'autre type|type [12]|dt[12])")
+_SHORT_TOPIC = re.compile(r"(?:et |sinon )?(?:la meme question |idem |pareil )?(?:pour |avec )?"
+                          r"(?:le |les |l')?(sommeil|sport|exercice|activite physique|glucides)")
+
+
+def _linked_question(q,history):
+    """Only carry a known educational intent, never a reading or an inferred treatment."""
+    recall=re.fullmatch(r"(?:reprends|reviens sur|retour a|rappelle.moi) (?:ma |la )?(?:derniere |premiere )?question (?:sur|concernant) (?:le |la |l')?(.+)",q)
+    if recall:
+        subject=key(clean(recall[1]))
+        if not _TOPIC.fullmatch(subject):
+            return ""
+        records=history if "premiere question" in q else reversed(history)
+        for turn in records:
+            if turn.get("role")!="user":
+                continue
+            original=clean(turn["content"])
+            if subject not in _TOPIC.findall(key(original)):
+                continue
+            if factsheet.supported(original,"fr") or re.fullmatch(
+                    r"(?:symptomes|signes) du diabete de type 1|(?:c'est quoi |a quoi sert )(?:la |l')?(?:metformine|insuline|hba1c)",key(original)):
+                return original
+            return ""
+        return ""
+    switch=_SWITCH.fullmatch(q)
+    effect=_SHORT_TOPIC.fullmatch(q)
+    if not switch and not effect:
+        return None
+    from .evidence import effect_topic
+    for m in reversed(history):
+        if m.get("role")!="user":
+            continue
+        old=key(clean(m["content"]))
+        if _ACK.fullmatch(old) or _MORE.fullmatch(old) or _PLAIN.fullmatch(old):
+            continue
+        if effect:
+            if not effect_topic(old):
+                return None
+            topic={"sommeil":"le sommeil","sport":"le sport","exercice":"l’exercice",
+                   "activite physique":"l’activité physique","glucides":"les glucides"}[effect[1]]
+            verb={"les glucides":"affectent-ils","l’activité physique":"affecte-t-elle"}.get(topic,"affecte-t-il")
+            return f"Comment {topic} {verb} la glycémie ?"
+        match=re.fullmatch(r"(?:(?:c'est quoi|qu'est-ce que|quels sont) )?(?:les )?"
+                           r"(?:(symptomes|signes|complications|causes|facteurs de risque) )?"
+                           r"(?:(?:du|le|de) )?diabete (?:de )?type ([12])",old)
+        if not match:
+            return "" if switch[1]=="l'autre type" or "meme" in q or "pareil" in q else None
+        number=str(3-int(match[2])) if switch[1]=="l'autre type" else switch[1][-1]
+        intent=match[1]
+        prefix=(_ACCENTS.get(intent,intent)+" du ") if intent else "c'est quoi le "
+        return f"{prefix}diabète de type {number} ?"
+    return "" if switch and switch[1]=="l'autre type" else None
 
 
 def resolve(text,history):
@@ -181,11 +395,53 @@ def resolve(text,history):
     for turn in history:
         if turn.get("role")=="user":
             old=clean(turn["content"])
-            if _BACK.fullmatch(key(old)) or _ORDINAL.fullmatch(key(old)):
+            repair=_linked_question(key(old),replay) or _redirect(key(old),replay)
+            if repair:
+                turn=dict(turn,content=repair)
+            elif _BACK.fullmatch(key(old)) or _ORDINAL.fullmatch(key(old)):
                 restored=_resolve(old,replay)
                 if restored:
                     turn=dict(turn,content=restored)
+            elif _MORE.fullmatch(key(old)) or _PLAIN.fullmatch(key(old)):
+                continue
         replay.append(turn)
+    q=key(text)
+    linked=_linked_question(q,replay)
+    if linked is not None:
+        return linked
+    q=re.sub(r"^(?:et )?(?:qu'en est.il (?:de|des)|quid (?:de|des)|et concernant|et niveau|et pour ce qui est (?:de|des)) (?:les |la |ses )?","et ",q)
+    if _FOLLOW.fullmatch(q):
+        text=q
+    repair=_redirect(q,replay)
+    if repair is not None:
+        return repair
+    # A bare topic can be the user's answer to our clarification.
+    previous=next((key(clean(t["content"])) for t in reversed(replay) if t.get("role")=="user"),"")
+    if _FOLLOW.fullmatch(previous) and not _FOLLOW.fullmatch(q):
+        resumed=_repair("correction "+q,replay)
+        if resumed and key(resumed)!=q and _simple(previous,replay[:-1])=="":
+            return resumed
+    if _PLAIN.fullmatch(q) or _MORE.fullmatch(q):
+        prefix="Explique en détail " if _MORE.fullmatch(q) else "Explique en mots simples "
+        for index in range(len(replay)-1,-1,-1):
+            turn=replay[index]
+            if turn.get("role")!="user":
+                continue
+            old=key(clean(turn["content"]))
+            if _ACK.fullmatch(old) or _PLAIN.fullmatch(old):
+                continue
+            topics=set(_TOPIC.findall(old)) | medicines(old)
+            if _FOLLOW.fullmatch(old):
+                full=_resolve(old,replay[:index])
+                return prefix+full if full else ""
+            if len(topics)==1:
+                topic=topics.pop()
+                full=_repair("correction "+topic,[turn])
+                return prefix+(full or clean(topic)).rstrip(" ?")+" ?"
+            return ""
+        return ""
+    if _VAGUE.fullmatch(q):
+        return ""
     return _resolve(text,replay)
 
 
@@ -300,7 +556,7 @@ def _simple(text,history):
         if turn.get("role")!="user":
             continue
         old=key(clean(turn["content"]))
-        if _ACK.fullmatch(old) or _ACK.fullmatch(key(turn["content"])):
+        if _ACK.fullmatch(old) or _PLAIN.fullmatch(old) or _ACK.fullmatch(key(turn["content"])):
             continue
         old_mod=_MODIFIER.fullmatch(old)
         if _SCOPE_ONLY.fullmatch(old):
@@ -345,6 +601,9 @@ def _simple(text,history):
     if subject.startswith("diabete"):
         name="le "+clean(subject)
         genitive="du "+clean(subject)
+    elif subject in ("glycemie","neuropathie","retinopathie","nephropathie"):
+        name="la "+subject
+        genitive="de "+name
     elif subject in ("metformine","prediabete"):
         name=("la metformine" if subject=="metformine" else "le prédiabète")
         genitive=("de la metformine" if subject=="metformine" else "du prédiabète")

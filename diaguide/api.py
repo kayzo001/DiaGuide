@@ -1,24 +1,46 @@
 """Module 6: REST API. Run: uvicorn diaguide.api:app --port 8000"""
 import json
 import logging
+import os
 import hashlib
 import threading
 from pathlib import Path
+from contextlib import asynccontextmanager
 import time
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
-from fastapi.responses import Response
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, Request
+from fastapi.concurrency import run_in_threadpool
+import asyncio
+from concurrent.futures import CancelledError
+from fastapi.responses import Response, StreamingResponse
+from . import progress
 from pydantic import BaseModel, Field
 
 from . import admin, config, graph, llm, rag, store, voice
-from .emergency import voice_screen, ALERT
 from typing import Literal
 from pydantic import ConfigDict, StringConstraints
 from typing_extensions import Annotated
 
 logging.basicConfig(level=logging.INFO)
 admin.apply_settings()
-app = FastAPI(title="DiaGuide API")
+REVIEW_ONLY = os.getenv("DIAGUIDE_REVIEW_ONLY") == "1"
+
+
+def _warm_start():
+    try:
+        llm.preload()
+    except Exception as exc:
+        logging.warning("Model preload unavailable (%s). Loading on demand.",type(exc).__name__)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    if not REVIEW_ONLY:
+        threading.Thread(target=_warm_start, daemon=True, name="model-preload").start()
+    yield
+
+
+app = FastAPI(title="DiaGuide API",lifespan=lifespan)
 FEEDBACK_PATH = config.INDEX_DIR / "feedback.jsonl"
 
 
@@ -28,6 +50,7 @@ class Turn(BaseModel):
 
 
 class ChatIn(BaseModel):
+    style: Literal["simple","standard","detailed"] = "standard"
     model_config = ConfigDict(extra="forbid")
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=config.MAX_QUESTION_CHARS)]
     history: list[Turn] = Field(default_factory=list, max_length=2 * config.HISTORY_TURNS)
@@ -38,6 +61,7 @@ class ChatIn(BaseModel):
 class TTSIn(BaseModel):
     text: str = Field(max_length=5000)
     lang: str = "fr"
+    rate: float = Field(default=1.0, ge=0.75, le=1.25)
 
 
 class FeedbackIn(BaseModel):
@@ -60,43 +84,120 @@ class RelationIn(BaseModel):
     evidence: str = Field(min_length=1, max_length=220)
 
 
+@app.get("/chat-config")
+def chat_config():
+    return {"turns": config.HISTORY_TURNS, "limit": config.MAX_QUESTION_CHARS, "progress": True}
+
+
 @app.post("/chat")
 def chat(body: ChatIn):
     options = {"voice_warning": True} if body.voice_warning else {}
+    if body.style != "standard":
+        options["style"] = body.style
     try:
-        return rag.answer(body.question, [t.model_dump() for t in body.history], mode="hybrid_guard", **options)
+        from .page_preview import attach_previews
+        return attach_previews(rag.answer(body.question, [t.model_dump() for t in body.history], mode="hybrid_guard", **options))
+    except CancelledError:
+        raise
     except Exception as exc:
         logging.error("Chat service failed: %s", type(exc).__name__)
         raise HTTPException(503, "Chat temporarily unavailable") from exc
 
 
+@app.post("/chat-stream")
+def chat_stream(body: ChatIn):
+    async def events():
+        loop = asyncio.get_running_loop()
+        queue = asyncio.Queue()
+        stopped = threading.Event()
+
+        def report(name):
+            if stopped.is_set():
+                return False
+            if name:
+                loop.call_soon_threadsafe(queue.put_nowait, {"stage": name})
+            return True
+
+        def run():
+            token = progress.listener.set(report)
+            try:
+                progress.stage()
+                event = {"result": chat(body)}
+            except CancelledError:
+                return
+            except Exception:
+                event = {"error": "unavailable"}
+            finally:
+                progress.listener.reset(token)
+            if not stopped.is_set():
+                loop.call_soon_threadsafe(queue.put_nowait, event)
+
+        worker = loop.run_in_executor(None, run)
+        try:
+            while True:
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=2)
+                except asyncio.TimeoutError:
+                    # Detect disconnects even while the model ingests a long prompt.
+                    if worker.done() and queue.empty():
+                        yield '{"error":"unavailable"}\n'
+                        break
+                    yield '{}\n'
+                    continue
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+                if "stage" not in event:
+                    break
+        finally:
+            stopped.set()
+            worker.cancel()
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store"})
+
+
 @app.post("/stt")
-async def stt(audio: UploadFile = File(...)):
+async def stt(audio: UploadFile = File(...), language: Literal["auto","fr","en"] = Form("auto")):
     data = await audio.read(10_485_761)
+    await audio.close()
     if len(data) > 10_485_760:
         raise HTTPException(413, "Audio too large")
     if not data:
         raise HTTPException(400, "Empty recording")
     try:
-        r = voice.transcribe(data, suffix=".wav")
+        r = await run_in_threadpool(voice.transcribe,data,language=language)
     except voice.AudioTooLong:
         raise HTTPException(413, "audio > 60 s (RG 20)")
     except (ValueError, OSError) as exc:
         raise HTTPException(422, "Unable to decode audio") from exc
     del data  # RG 22: nothing kept
-    r["emergency"], r["uncertain_reading"] = voice_screen(r["text"])
-    if not r["emergency"]:
-        try:
-            r["emergency"] = bool(graph.emergency_check(r["text"]))
-        except Exception:
-            logging.warning("Voice graph check unavailable")
-    r["alert"] = ALERT[r["lang"]] if r["emergency"] else None
-    return r
+    screened = await run_in_threadpool(voice.screen,r,graph.emergency_check)
+    return Response(json.dumps(screened),media_type="application/json",headers={"Cache-Control":"no-store"})
 
 
 @app.post("/tts")
 def tts(body: TTSIn):
-    return Response(voice.synthesize(body.text, body.lang), media_type="audio/wav")
+    return Response(voice.synthesize(body.text, body.lang, body.rate), media_type="audio/wav",
+                    headers={"Cache-Control":"no-store"})
+
+
+class PageRequest(BaseModel):
+    kind: Literal["original", "local"] = "original"
+    preview_key: str = Field(pattern="^[a-f0-9]{64}$")
+    chunk_id: str = Field(min_length=1,max_length=160)
+    page: int = Field(ge=1,le=10000)
+    excerpt: str = Field(min_length=12,max_length=5000)
+
+
+@app.post("/source-page")
+def source_page(body: PageRequest):
+    from .page_preview import preview, signature
+    from secrets import compare_digest
+    if not compare_digest(body.preview_key, signature(body.chunk_id, body.excerpt, body.kind)):
+        raise HTTPException(404,"Expired preview")
+    result=preview(body.chunk_id,body.page,body.excerpt,body.kind)
+    if not result:
+        raise HTTPException(404,"No matching local page")
+    return Response(json.dumps(result),media_type="application/json",headers={"Cache-Control":"no-store"})
 
 
 @app.post("/feedback")
@@ -123,9 +224,22 @@ def ready():
 
 
 # ---------------- admin ----------------
-def require_admin(authorization: str | None = Header(None)):
+REVIEW_ROUTES = frozenset({
+    "/admin/session", "/admin/logout", "/admin/medical", "/admin/medical-history",
+    "/admin/medical/{case_id}", "/admin/conflicts", "/admin/conflicts/{cid}",
+})
+
+
+def require_admin(request: Request, authorization: str | None = Header(None)):
     if not authorization or not authorization.startswith("Bearer ") or not admin.check(authorization[7:]):
         raise HTTPException(401, "admin login required")
+    if REVIEW_ONLY and request.scope["route"].path not in REVIEW_ROUTES:
+        raise HTTPException(403, "Instance réservée à la revue médicale.")
+
+
+@app.get("/admin/session", dependencies=[Depends(require_admin)])
+def admin_session():
+    return {"review_only": REVIEW_ONLY}
 
 
 @app.post("/admin/login")
@@ -376,7 +490,43 @@ def medical_vote(case_id: str, body: MedicalDecision):
     except ValueError as exc:
         raise HTTPException(409,str(exc)) from exc
 
-from . import conflicts
+from . import conflicts, publication, references
+from pydantic import SecretStr
+
+
+class ReleaseDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    version: str = Field(pattern="^[a-f0-9]{64}$")
+    seq: int = Field(ge=1)
+    rev: int = Field(ge=0)
+    operator: str = Field(min_length=3,max_length=120)
+    reference: str = Field(min_length=8,max_length=350)
+    action: Literal["Publier","Retirer"]
+    confirmed: Literal[True]
+    password: SecretStr
+
+
+@app.get("/admin/editions", dependencies=[Depends(require_admin)])
+def edition_register():
+    return references.register()
+
+
+@app.get("/admin/releases/{case_id}", dependencies=[Depends(require_admin)])
+def release_history(case_id: str):
+    return publication.history(case_id)
+
+
+@app.post("/admin/releases/{case_id}", dependencies=[Depends(require_admin)])
+def release_case(case_id: str, body: ReleaseDecision):
+    if not publication.authorized(body.password.get_secret_value()):
+        raise HTTPException(403,"Publication désactivée ou mot de passe incorrect.")
+    try:
+        return publication.change(case_id,body.model_dump(exclude={"password"}))
+    except KeyError:
+        raise HTTPException(404,"Dossier introuvable")
+    except ValueError as exc:
+        raise HTTPException(409,str(exc)) from exc
+
 
 
 class ConflictDecision(BaseModel):

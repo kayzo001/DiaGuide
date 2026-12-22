@@ -34,6 +34,10 @@ def load_chunks() -> list[dict]:
         chunks = [json.loads(line) for line in f if line.strip()]
     for vid, c in enumerate(chunks):
         c["vid"] = vid
+        # Correct the transcribed A1C link without rewriting the checksummed corpus or index.
+        m = c["metadata"]
+        if m.get("doc_id")=="NIDDK_A1C_EN" and m.get("url","").endswith("/diagnostic-tests/alc-test"):
+            m["url"] = m["url"].removesuffix("alc-test")+"a1c-test"
     return chunks
 
 

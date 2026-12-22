@@ -1,6 +1,7 @@
 """All tunable settings in one place (env vars override), so the evaluation can vary them."""
 import os
 from pathlib import Path
+from . import runtime
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,9 +31,10 @@ EMBED_MODEL = _env("EMBED_MODEL", "bge-m3")
 EMBED_NUM_GPU = int(_env("EMBED_NUM_GPU", "0"))
 # llama3.1:8b on the Arc iGPU loops / misclassifies (checked 2026-12-11); set 0 to run the LLM on CPU. -1 lets Ollama choose.
 LLM_NUM_GPU = int(_env("LLM_NUM_GPU", "0"))
-# Leave CPU capacity for Docker, Neo4j and the UI on eight-thread laptops.
-# Zero delegates scheduling to Ollama. GPU requests retain Ollama defaults.
-CPU_THREADS = _env("DIAGUIDE_CPU_THREADS", 6 if os.cpu_count() == 8 else 0, int)
+CPU_CAPACITY = runtime.available_cpus()
+MEMORY_GIB = runtime.memory_gib()
+CPU_THREADS = _env("DIAGUIDE_CPU_THREADS", runtime.threads(CPU_CAPACITY), int)
+PRELOAD_MODELS = _env("DIAGUIDE_PRELOAD", "auto").lower()
 LLM_TEMPERATURE = _env("LLM_TEMPERATURE", 0.0, float)  # RG 32
 LLM_NUM_CTX = _env("LLM_NUM_CTX", 8192, int)
 
@@ -45,7 +47,8 @@ PER_DOC_CAP = _env("PER_DOC_CAP", 2, int)  # 0 disables the cap; IDF Ramadan gui
 # RG 14: RRF scores are rank-based (always ~1/61 for the top hit), so relevance is judged on the best cosine similarity.
 MIN_SIMILARITY = _env("MIN_SIMILARITY", 0.45, float)  # tuned during evaluation
 MIN_CLAIM_SIMILARITY = _env("MIN_CLAIM_SIMILARITY", 0.5, float)  # sentence vs cited passage
-HISTORY_TURNS = max(1,min(24,_env("HISTORY_TURNS", 24, int)))
+HISTORY_TURNS = max(1,min(64,_env("HISTORY_TURNS", 64, int)))
+MODEL_KEEP_ALIVE = _env("DIAGUIDE_KEEP_ALIVE", "5m" if 0 < MEMORY_GIB < 12 else "15m")
 TURBOVEC_BITS = _env("TURBOVEC_BITS", 4, int)
 # Unreviewed facts are excluded from both chat and evaluation.
 GRAPH_USE_UNVALIDATED = False

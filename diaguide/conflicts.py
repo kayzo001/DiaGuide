@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from functools import lru_cache
+from . import references
 from itertools import combinations
 from . import comparison, graph, store, terminology
 from .emergency import normalize
@@ -99,17 +100,18 @@ def intervals(p):
 
 def build(by_id):
     groups={}
+    metadata = {p["chunk_id"]:p["metadata"] for p in by_id.values()}
     for p in by_id.values():
         for key,f in intervals(p):
-            groups.setdefault(key,{}).setdefault((f["org"],f["scope"],f["action"],f["value"]),f)
+            groups.setdefault(key,{}).setdefault((f["doc"],f["scope"],f["action"],f["value"]),f)
         for key,action,scope,value,pattern in COMPILED:
             for m in pattern.finditer(p["texte"]):
                 f=finding(p,action,scope,value,m[0])
-                groups.setdefault(key,{}).setdefault((f["org"],scope,m[0]),f)
+                groups.setdefault(key,{}).setdefault((f["doc"],scope,m[0]),f)
         for key in ("target","frequency"):
             for r in comparison.extract(p,key):
                 f=finding(p,key,comparison._SCOPES[r.scope][0],r.operator+" "+r.value+" "+r.unit,r.quote)
-                groups.setdefault(key,{}).setdefault((f["org"],r.scope,r.quote),f)
+                groups.setdefault(key,{}).setdefault((f["doc"],r.scope,r.quote),f)
     dynamic={}
     for a,b in comparison.opposition_pairs(by_id.values(),partial=True):
         identity=a.scope+a.metric
@@ -127,12 +129,16 @@ def build(by_id):
             dynamic[key]=(cat,"Chevauchement · "+a.metric,"Vérifier les bornes et les exceptions dans la zone commune. Ne pas généraliser aux deux populations.")
         for r in (a,b):
             f=finding(r.passage,r.metric,r.scope,r.value,r.quote)
-            groups.setdefault(key,{}).setdefault((f["org"],r.value),f)
+            groups.setdefault(key,{}).setdefault((f["doc"],r.value),f)
     cases={}
     for key,group in groups.items():
         for a,b in combinations(sorted(group.values(),key=lambda x:x["id"]),2):
-            if a["org"]==b["org"] or (a["doc"]==b["doc"]):
+            if a["doc"]==b["doc"]:
                 continue
+            if a["org"]==b["org"]:
+                if a["value"]==b["value"] or not references.distinct_editions(
+                        metadata[a["id"]], metadata[b["id"]]):
+                    continue
             category,title,question=(dynamic if key in dynamic else TOPICS)[key]
             flag=classify(a,b)
             if key in dynamic and flag!="Opposition possible":
@@ -167,7 +173,7 @@ def queue():
     for cid,v in cases().items():
         latest=current.get(v["version"],{})
         item={k:v[k] for k in ("id","category","title","flag","version")}
-        result.append(dict(item,state=latest.get("state","En attente"),seq=latest.get("seq",0),
+        result.append(dict(item,chronology=references.chronology(*v["sources"]),state=latest.get("state","En attente"),seq=latest.get("seq",0),
                            publishers=" / ".join(f"{s['org']} {s['year']}" for s in v["sources"])))
     order=["Opposition possible","Chevauchement à vérifier","Écart à vérifier","Actions distinctes","Critères à comparer","Contextes distincts"]
     return sorted(result,key=lambda r:(r["flag"] not in order, order.index(r["flag"]) if r["flag"] in order else 9,r["title"]))
@@ -180,8 +186,8 @@ def detail(cid):
         RETURN a.name AS medecin,a.qualification AS qualification,a.seq AS seq,a.state AS decision,
                a.reason AS justification,a.reference AS reference,toString(a.at) AS date ORDER BY seq DESC""",
         version=v["version"])
-    sources=[dict(s,text=by_id[s["id"]]["texte"]) for s in v["sources"]]
-    return dict(v,history=history,sources=sources,seq=history[0]["seq"] if history else 0)
+    sources=[{**s, **references.locate(by_id[s["id"]],s["quote"]), "text":by_id[s["id"]]["texte"]} for s in v["sources"]]
+    return dict(v,chronology=references.chronology(*sources),history=history,sources=sources,seq=history[0]["seq"] if history else 0)
 
 
 # Lock the same pair in stable order before checking the sequence. Only review events
@@ -295,6 +301,10 @@ def describe(rows,lang):
     if key=="glyburide":
         lines[0]=("Glyburide and glibenclamide are two names for the same medication. These excerpts concern different circumstances, not conflicting instructions."
                   if english else "Glyburide et glibenclamide désignent le même médicament. Les contextes cités diffèrent. Ces extraits ne démontrent pas de contradiction.")
+    years = {references.year(row.passage["metadata"]["annee"]) for row in rows}
+    if len(years)>1 or None in years:
+        lines.append("Check the editions. Dates alone cannot establish which guidance applies."
+                     if english else "Vérifiez les éditions. La date seule ne permet pas de trancher.")
     for i,row in enumerate(rows,1):
         m=row.passage["metadata"]
         if key=="sglt-renal":

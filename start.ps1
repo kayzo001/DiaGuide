@@ -40,5 +40,5 @@ foreach ($m in "bge-m3:latest", "qwen2.5:7b") {
 }
 Invoke-Compose run --rm --no-deps api python -c "from diaguide.voice import _whisper; _whisper()"
 Invoke-Compose up -d --build --wait --wait-timeout 240
-Write-Host "`nDiaGuide is running: http://localhost:8501  (API: http://localhost:8000/docs, Neo4j: http://localhost:7474)"
+Write-Host "`nDiaGuide is running: http://localhost:8501  (Admin: http://localhost:8502, API: http://localhost:8000/docs, Neo4j: http://localhost:7474)"
 Write-Host "Stop it with: docker compose down"

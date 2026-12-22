@@ -1,5 +1,8 @@
 """Module 3: hybrid retrieval = TurboVec (meaning) + BM25 (keywords) + Neo4j (relations), fused with RRF."""
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+_search = ThreadPoolExecutor(max_workers=4, thread_name_prefix="retrieval")
 
 from . import config, graph, evidence, comparison
 from .store import get_kb
@@ -36,10 +39,11 @@ def retrieve(question: str, mode: str = "hybrid", per_doc_cap: int | None = None
     kb = get_kb()
     k = config.TOP_K_PER_RETRIEVER
     query=comparison.subject(question) if mode=="hybrid" and comparison.explicit(question) else question
-    vec = kb.vector_search(query, k)
-    lists, facts, graph_hits, bm = [[c for c, _ in vec]], [], [], []
+    lists, facts, graph_hits, bm = [], [], [], []
     graph_status = "unused"
     if mode == "hybrid":
+        vector_task = _search.submit(kb.vector_search, query, k)
+        graph_task = _search.submit(graph.graph_retrieve, question, config.MAX_FACTS, k)
         bm = kb.bm25_search(query, k)
         lists.append([c for c, _ in bm])
         if comparison.explicit(question):
@@ -58,12 +62,14 @@ def retrieve(question: str, mode: str = "hybrid", per_doc_cap: int | None = None
             alternatives = kb.bm25_search(aliases, k)
             lists.append([c for c, _ in alternatives])
         try:
-            facts, graph_hits = graph.graph_retrieve(question, config.MAX_FACTS, k)
+            facts, graph_hits = graph_task.result()
             graph_status = "available"
         except Exception:  # Neo4j down: degrade to vector + BM25
             graph_status = "unavailable"
             facts, graph_hits = [], []
         lists.append([c for c, _ in graph_hits if c in kb.by_id])
+    vec = vector_task.result() if mode == "hybrid" else kb.vector_search(query, k)
+    lists.insert(0, [c for c, _ in vec])
     fused = rrf(lists, config.RRF_K)
     if mode == "hybrid" and groups:
         # Keep semantic and lexical leaders, then favor coherent local matches.
