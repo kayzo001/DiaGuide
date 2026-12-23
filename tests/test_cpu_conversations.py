@@ -92,6 +92,7 @@ class ConversationCpuTests(unittest.TestCase):
         state=dict(question=q,lang="fr",mode="hybrid_guard",
                    retrieved=dict(passages=passages,graph_status="available",facts=[]))
         with patch.object(config,"LLM_NUM_GPU",0), patch("diaguide.publication.active",return_value={}), \
+             patch.object(rag,"_answers",return_value=True), \
              patch.object(rag,"cited_answer",side_effect=["The blood glucose level [1].","Une phrase en français [1]."]):
             result=rag.n_generate(state)
             self.assertEqual(result["raw_answer"],"Une phrase en français [1].")

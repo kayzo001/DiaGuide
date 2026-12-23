@@ -25,7 +25,7 @@ TERMS={
     "insuline lispro":("insulin lispro","insuline lispro","lispro insulin"),
     "sitagliptine":("sitagliptin","sitagliptine"),
     "linagliptine":("linagliptin","linagliptine"),
-    "sémaglutide":("semaglutide",),
+    "sémaglutide":("semaglutide","ozempic","wegovy","rybelsus"),
     "liraglutide":("liraglutide",),
     "dulaglutide":("dulaglutide",),
     "tirzépatide":("tirzepatide",),
@@ -71,6 +71,18 @@ _MENTION=re.compile(r"(?<!\w)(?:"+"|".join(map(re.escape,sorted(ALIASES,key=len,
 
 def mentions(text):
     return {ALIASES[m[0]] for m in _MENTION.finditer(fold(text))}
+
+
+_CLASSES = (("gliflozine", "inhibiteurs SGLT2"), ("gliptine", "inhibiteurs DPP-4"), ("glutide", "agonistes GLP-1"))
+
+
+def bilingual(text):
+    """Name each known medicine in both languages for semantic search only."""
+    # Sources often describe effects for the class, not for each medicine.
+    found = sorted(mentions(text))
+    found += [group for m in found for ending, group in _CLASSES if m.endswith(ending)]
+    names = [n for m in dict.fromkeys(found) for n in (m, TERMS[m][0]) if fold(n) not in fold(text)]
+    return f"{text} ({', '.join(names)})" if names else text
 
 
 _TYPE=r"(?:type [12] diabetes(?: mellitus)?|diabete de type [12]|dt[12]|t[12]dm?)"

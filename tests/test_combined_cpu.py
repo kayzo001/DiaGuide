@@ -43,6 +43,7 @@ class CombinedCPU(unittest.TestCase):
 
     @patch.object(config, "LLM_NUM_GPU", 0)
     @patch("diaguide.publication.active", return_value={})
+    @patch.object(rag, "_answers", new=lambda *_: True)
     @patch.object(rag, "cited_answer", return_value="\n".join(LINES))
     def test_publication_during_generation(self, model, register):
         generated = rag.n_generate(self.state)

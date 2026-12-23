@@ -104,6 +104,7 @@ class GuidelineTests(unittest.TestCase):
         state=dict(lang="en",mode="hybrid_guard",question="Why can a lesion heal slowly?",
                    retrieved=dict(passages=[p],facts=[],graph_status="available"))
         with patch.object(publication,"active",side_effect=[{p["chunk_id"]:["Reviewed note"]},{}]), \
+             patch.object(rag,"_answers",return_value=True), \
              patch.object(rag,"cited_answer",return_value="A full supporting statement [1].") as chat:
             state.update(rag.n_generate(state))
             self.assertIn("Reviewed note",chat.call_args.args[0][1]["content"])

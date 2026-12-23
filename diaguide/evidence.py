@@ -37,20 +37,24 @@ acidocetose ketoacidosis dka
 cetones ketones
 alimentation nutrition eating diet
 exercice exercise activite_physique physical_activity
-jeune fasting
-grossesse pregnancy
+jeune jeuner fasting
+grossesse enceinte pregnancy pregnant
 gestationnel gestational
 prediabete prediabetes
 symptomes symptoms signes signs
 risque risques risk risks
 depistage screening
 prevenir prevention prevent
+proteger protege protegent protection protect benefit benefits
 traitement traitements treatment treatments
 medicaments medicament medication medicines
-effets_secondaires effets_indesirables side_effects
+effets_secondaires effets_indesirables effet_secondaire effet_indesirable evenement_indesirable evenements_indesirables side_effects side_effect adverse_effects adverse_events risque_accru increased_risk
+nausee nausees nauseous nausea vomissements gastrointestinal
+rhume grippe maladie_intercurrente illness intercurrent_illness sick
+diarrhee diarrhea diarrhoea troubles_digestifs gastrointestinal gastro_intestinal gastro_intestinaux
 """
 _GROUPS = [tuple(t.replace("_"," ") for t in row.split()) for row in _GROUPS.strip().splitlines()]
-_FILLER = set("diabete diabetes diabetique diabetic comment pourquoi sert expliquer explique moi peux tu dire fait faire avoir chez about tell explain please people person affect affects affecte affecter affectent affect impact abime pendant peut peuvent pourrait".split())
+_FILLER = set("ai suis dois puis prends prend lie normal normale souvent envie monte take taking feel feeling diabete diabetes diabetique diabetic comment pourquoi sert expliquer explique moi peux tu dire fait faire avoir chez about tell explain please people person affect affects affecte affecter affectent affect impact abime pendant peut peuvent pourrait".split())
 
 
 def words(text):
@@ -88,6 +92,19 @@ def concepts(question):
     return groups
 
 
+# Broad words an answer can satisfy without repeating them.
+_BROAD = {"side effects", "benefit", "risk", "treatment", "medication", "prevent", "symptoms"}
+
+
+def on_topic(question, answer):
+    """When a medicine is asked about with a subject (kidneys, nausea), the answer must mention that subject."""
+    if not terminology.mentions(question):
+        return True
+    topics=[g for g in concepts(question) if len(g)>1 and not _BROAD.intersection(g) and not terminology.mentions(" ".join(g))]
+    text=words(answer)
+    return not topics or any(f" {t} " in text or f" {t}s " in text for g in topics for t in g)
+
+
 def expanded(groups):
     return " ".join(dict.fromkeys(term for group in groups if len(group)>1 for term in group))
 
@@ -105,7 +122,7 @@ def relevance(p,groups):
     text=p.get("texte","")
     # Prefer documents that address the question in a heading or a single
     # paragraph over long documents with incidental mentions far apart.
-    scores=[coverage(p["metadata"].get("titre",""),groups)*0.65]
+    scores=[coverage(p.get("metadata",{}).get("titre",""),groups)*0.65]
     for block in sections(text):
         bonus=0.3 if block.rstrip("* ").endswith("?") and not block.startswith("-") else 0
         scores.append(coverage(block,groups)*(1+bonus))
@@ -181,17 +198,22 @@ def prompt_passages(passages,question):
     available=set().union(*hits)
     if len(available)<2 or len(available)<0.7*len(groups):
         return pairs
-    best=max(range(len(hits)),key=lambda i:len(hits[i]))
+    # On a tie, prefer the passage whose matches sit in the same paragraph.
+    close=[relevance(p,groups) for p in passages]
+    best=max(range(len(hits)),key=lambda i:(len(hits[i]),close[i]))
     if len(hits[best])<2:
         return pairs
     chosen=[best]
     covered=hits[best].copy()
     while covered!=available or len(chosen)<2:
         remaining=[i for i in range(len(hits)) if i not in chosen]
-        nxt=max(remaining,key=lambda i:(len(hits[i]-covered),len(hits[i]),
+        nxt=max(remaining,key=lambda i:(len(hits[i]-covered),len(hits[i]),close[i],
                     _new_document(passages[i],(passages[j] for j in chosen)), -i))
         chosen.append(nxt)
         covered.update(hits[nxt])
+    closest=max(range(len(close)),key=close.__getitem__)
+    if closest not in chosen:
+        chosen.append(closest)
     for i,p in enumerate(focused):
         if i not in chosen and hits[i] and re.search(
             r"\b(?:unless|except\w*|contraindic\w*|sauf|cependant|contre-indic\w*|warning|precaution\w*)\b",
@@ -205,6 +227,16 @@ def prompt_passages(passages,question):
                not re.search(subtype,normalize(p["texte"])) for p in focused):
             return pairs
     return [pairs[i] for i in chosen]
+
+
+def closest(pairs, question):
+    """Drop passages that share nothing with the question. For a medicine, keep only the closest ones."""
+    groups=concepts(question)
+    scores=[relevance(p,groups) for p,_ in pairs] if groups else []
+    if not scores or not max(scores):
+        return pairs
+    floor=max(scores) if terminology.mentions(question) else 0
+    return [pair for pair,score in zip(pairs,scores) if score and score>=floor]
 
 
 # Extra lexical cues for ranking explanations within already retrieved sources.
