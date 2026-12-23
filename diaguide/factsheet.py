@@ -3,6 +3,7 @@ Only used after emergency, intent, and retrieval checks. No stored medical answe
 """
 import re
 from hashlib import sha256
+from . import prepared
 from .emergency import normalize
 
 
@@ -58,11 +59,13 @@ def outline(question, lang):
 
 
 def supported(question, lang):
-    return bool(topic(question, lang) or outline(question, lang))
+    return bool(topic(question, lang) or outline(question, lang) or prepared.topic(question, lang))
 
 
 def assemble(question, lang, by_id, style="standard"):
     """Require every section and keep each quote bound to its live passage."""
+    if prepared.topic(question, lang):
+        return prepared.assemble(question, lang, by_id)
     plan = outline(question, lang)
     parts, note = plan or ((question,), "")
     # Only add context that can be reproduced verbatim from the active corpus.

@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 _search = ThreadPoolExecutor(max_workers=4, thread_name_prefix="retrieval")
 
-from . import config, graph, evidence, comparison
+from . import config, graph, evidence, comparison, terminology
 from .store import get_kb
 
 
@@ -42,7 +42,7 @@ def retrieve(question: str, mode: str = "hybrid", per_doc_cap: int | None = None
     lists, facts, graph_hits, bm = [], [], [], []
     graph_status = "unused"
     if mode == "hybrid":
-        vector_task = _search.submit(kb.vector_search, query, k)
+        vector_task = _search.submit(kb.vector_search, terminology.bilingual(query), k)
         graph_task = _search.submit(graph.graph_retrieve, question, config.MAX_FACTS, k)
         bm = kb.bm25_search(query, k)
         lists.append([c for c, _ in bm])
