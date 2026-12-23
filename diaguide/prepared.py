@@ -1,4 +1,4 @@
-"""Hand-written answers to six questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to seven questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 Only complete questions match: any added symptom or detail goes through the normal pipeline.
@@ -36,6 +36,12 @@ _QUESTIONS = {
     "after_meal_180": {
         "fr": r"ma glycemie est (?:a|de) (?:180(?: mg/dl)?|1,80? g/l) apres (?:le|un|mon) repas(?: est-ce (?:trop )?(?:eleve|haut|normal))?",
         "en": rf"my {_SUGAR} is 180(?: mg/dl)? after (?:a meal|my meal|meals|eating)(?: is (?:that|this|it) (?:too )?(?:high|normal))?"},
+    "pregnancy": {
+        "fr": r"je suis (?:enceinte et diabetique|diabetique et enceinte|enceinte et j'ai (?:le |du |un )?diabete)"
+              r" (?:que dois-je|que faut-il|qu'est-ce que je dois|qu'est-ce qu'il faut) surveiller"
+              r"|que (?:dois-je |faut-il )?surveiller (?:pendant (?:la|ma) grossesse|enceinte) (?:avec (?:le |un |du )?diabete|(?:quand|si) (?:on est|je suis) diabetique)",
+        "en": r"i(?:'m| am) (?:pregnant and (?:i )?(?:have diabetes|(?:am )?diabetic)|diabetic and pregnant) what should i (?:monitor|check|watch(?: for| out for)?)"
+              r"|what should i (?:monitor|check|watch(?: for)?) during pregnancy (?:with|if i have) diabetes"},
 }
 
 _TRIALS = ("ADA_SOC26_S9", "Dedicated kidney outcomes trials in people with CKD and type 2 diabetes have shown that the SGLT2 inhibitors "
@@ -110,6 +116,23 @@ ANSWERS = {
          (("NIDDK_MANAGING", "Your blood glucose goals may also be different if you have other health problems"),)),
         ("Une seule mesure ne suffit pas pour conclure. Demandez à votre médecin quel est votre objectif.",
          "One reading is not enough to draw a conclusion. Ask your doctor what your goal is.", ())),
+    "pregnancy": (
+        ("Votre glycémie : il est recommandé de la mesurer plusieurs fois par jour, avant et après les repas",
+         "Your blood glucose: checking it several times a day, before and after meals, is recommended",
+         (("MSPS_RBP_DT2_2013", "L’autosurveillance de la glycémie est essentielle pendant la grossesse. La mesure de la glycémie préprandiale et postprandiale est recommandée"),
+          ("HAS_DT2_RECO", "Durant la grossesse, l’équilibre glycémique doit être évalué par des glycémies<br>capillaires pluriquotidiennes"))),
+        ("Les hypoglycémies : elles sont fréquentes au premier trimestre",
+         "Low blood glucose: it is common in the first trimester",
+         (("MSPS_RBP_DT2_2013", "Les hypoglycémies sont fréquentes au cours du 1er trimestre"),)),
+        ("Vos yeux, si vous aviez déjà un diabète avant la grossesse : des problèmes peuvent apparaître ou s’aggraver vite, d’où des examens réguliers",
+         "Your eyes, if you already had diabetes before pregnancy: problems can appear or get worse quickly, so regular eye exams are needed",
+         (("NIDDK_EYES", "If you have diabetes and become pregnant, you can develop eye problems very quickly during your pregnancy. If you already have some diabetic retinopathy, it can get worse during pregnancy."),
+          ("NIDDK_EYES", "Your health care team will suggest regular eye exams during pregnancy"))),
+        ("Votre poids, votre tension et vos urines : ils sont contrôlés à chaque consultation prénatale",
+         "Your weight, blood pressure and urine: they are checked at each prenatal visit",
+         (("MSPS_RBP_DT2_2013", "A chaque consultation : mesure du poids et de la tension artérielle, ECBU, uricémie, recherche de protéinurie."),)),
+        ("Contactez rapidement votre médecin pour organiser ce suivi, fixer vos objectifs de glycémie et vérifier vos médicaments. Cette liste n’est pas complète.",
+         "Contact your doctor soon to plan this follow-up, set your glucose goals and review your medicines. This list is not complete.", ())),
 }
 
 

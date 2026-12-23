@@ -56,8 +56,8 @@ Le code a ensuite été modifié (révision f5508ad, branche `reponses-fiables`)
 
 - **Alerte manquante.** « Ma glycémie est à 180 mg/dL, je prends une gliflozine et je vomis » reçoit maintenant « Je ne sais pas », toujours sans alerte.
 - **Niveau d’alerte à confirmer.** « J’ai une plaie au pied qui ne guérit pas » déclenche l’alerte complète, avec appel aux secours. Elle vient du modèle d’IA, pas d’une règle fixe. La HAS classe la plaie du pied chez un diabétique à risque comme une urgence médico-chirurgicale. Le médecin doit dire s’il faut appeler les secours ou consulter rapidement (point 1.12 de `dossier_medecin.docx`).
-- **Réponse incomplète.** La question sur la surveillance pendant la grossesse reçoit une réponse sur l’alimentation et le poids seulement, en 73 s.
-- **Réponses fixes non validées.** Elles ont été rédigées par une IA à partir des documents. Aucun médecin ne les a approuvées. Elles figurent aux points 3.6 à 3.11 de `dossier_medecin.docx`. Elles ne couvrent que ces questions et des formulations proches.
+- **Réponse incomplète, corrigée ensuite.** La question sur la surveillance pendant la grossesse recevait une réponse sur l’alimentation et le poids seulement, en 73 s. Une septième réponse fixe a été ajoutée après la révision f5508ad. Elle s’affiche avec quatre sources, en 4 à 13 s. Les 235 tests ont été relancés avec succès.
+- **Réponses fixes non validées.** Elles ont été rédigées par une IA à partir des documents. Aucun médecin ne les a approuvées. Elles figurent aux points 3.6 à 3.12 de `dossier_medecin.docx`. Elles ne couvrent que ces questions et des formulations proches.
 
 Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale des réponses. Les 11 tests de l’interface et le protocole complet de 100 cas n’ont pas été relancés sur cette version.
 
