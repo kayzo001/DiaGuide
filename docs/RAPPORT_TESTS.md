@@ -61,7 +61,9 @@ Le code a ensuite été modifié (révision f5508ad, branche `reponses-fiables`)
 
 **Formulations courantes (24 décembre).** Au départ, 4 formulations sur 46 recevaient la réponse fixe prévue. La règle exige maintenant les idées clés de la question et refuse tout mot inconnu, comme un symptôme ajouté. Sur 39 nouvelles formulations écrites après ce changement, 32 ont été reconnues du premier coup. Les 85 le sont après ajout de mots courants. Aucune des 66 questions pièges n’a reçu de réponse fixe. Pour Forxiga, Jardiance, Diamicron et d’autres marques, une première phrase indique le médicament contenu. Elle ne vient pas du corpus et reste à confirmer par le médecin (point 3.13 de `dossier_medecin.docx`). La suite Python compte maintenant 238 tests, tous réussis.
 
-Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale des réponses. Les 11 tests de l’interface et le protocole complet de 100 cas n’ont pas été relancés sur cette version.
+**Interface (24 décembre, révision adbbf13).** Les 11 tests de l’interface sont réussis. Le script `npm run test:browser` a aussi réussi dans Chrome : alertes, lecture audio, connexion et déconnexion de l’espace médical, recherche, publication, conflits, mode restreint et affichage mobile. Il utilise une API simulée, un faux microphone et des données fictives. Le vrai microphone, le mode hors ligne et l’espace médical avec un vrai compte restent à essayer à la main.
+
+Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale des réponses. Le protocole complet de 100 cas n’a pas été relancé sur cette version.
 
 ## Essais du 18 décembre 2026
 
