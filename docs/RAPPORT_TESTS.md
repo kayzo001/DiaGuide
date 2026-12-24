@@ -59,6 +59,8 @@ Le code a ensuite été modifié (révision f5508ad, branche `reponses-fiables`)
 - **Réponse incomplète, corrigée ensuite.** La question sur la surveillance pendant la grossesse recevait une réponse sur l’alimentation et le poids seulement, en 73 s. Une septième réponse fixe a été ajoutée après la révision f5508ad. Elle s’affiche avec quatre sources, en 4 à 13 s. Les 235 tests ont été relancés avec succès.
 - **Réponses fixes non validées.** Elles ont été rédigées par une IA à partir des documents. Aucun médecin ne les a approuvées. Elles figurent aux points 3.6 à 3.12 de `dossier_medecin.docx`. Elles ne couvrent que ces questions et des formulations proches.
 
+**Formulations courantes (24 décembre).** Au départ, 4 formulations sur 46 recevaient la réponse fixe prévue. La règle exige maintenant les idées clés de la question et refuse tout mot inconnu, comme un symptôme ajouté. Sur 39 nouvelles formulations écrites après ce changement, 32 ont été reconnues du premier coup. Les 85 le sont après ajout de mots courants. Aucune des 66 questions pièges n’a reçu de réponse fixe. Pour Forxiga, Jardiance, Diamicron et d’autres marques, une première phrase indique le médicament contenu. Elle ne vient pas du corpus et reste à confirmer par le médecin (point 3.13 de `dossier_medecin.docx`). La suite Python compte maintenant 238 tests, tous réussis.
+
 Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale des réponses. Les 11 tests de l’interface et le protocole complet de 100 cas n’ont pas été relancés sur cette version.
 
 ## Essais du 18 décembre 2026

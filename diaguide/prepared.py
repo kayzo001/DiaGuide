@@ -1,48 +1,63 @@
 """Prepared answers to seven questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
-Only complete questions match: any added symptom or detail goes through the normal pipeline.
+A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
 """
 import re
 
 from .emergency import normalize
 
-_GLI_FR = r"(?:gliflozines?|inhibiteurs? (?:de la |de |du )?sglt-?2|i-?sglt-?2|dapagliflozine|empagliflozine|canagliflozine)"
-_GLI_EN = r"(?:gliflozins?|sglt-?2 inhibitors?|sglt-?2i|dapagliflozin|empagliflozin|canagliflozin)"
-_SUL_FR = r"(?:sulfamides? hypoglycemiants?|sulfonylurees?|gliclazide|glimepiride|glibenclamide)"
-_SUL_EN = r"(?:sulfonylureas?|sulphonylureas?|gliclazide|glimepiride|glibenclamide|glyburide)"
-_OF = r"(?:des |de la |de l'|d'une? |du |de )"
-_EFFECTS_FR = r"(?:quels? (?:sont|est) )?(?:les |l'|des )?effets? (?:indesirables?|secondaires?) " + _OF
-_EFFECTS_EN = r"(?:what are )?(?:the )?(?:side|adverse) effects? of (?:an? |the )?"
-_SUGAR = r"(?:blood sugar|blood glucose|glucose)(?: level)?"
+# Brand -> (French generic name, English generic name).
+_GLI_BRANDS = {"forxiga": ("dapagliflozine", "dapagliflozin"), "farxiga": ("dapagliflozine", "dapagliflozin"),
+               "jardiance": ("empagliflozine", "empagliflozin"), "invokana": ("canagliflozine", "canagliflozin")}
+_SUL_BRANDS = {"diamicron": ("gliclazide", "gliclazide"), "amarel": ("glimépiride", "glimepiride"),
+               "amaryl": ("glimépiride", "glimepiride"), "daonil": ("glibenclamide", "glibenclamide")}
+_GLI = r"\b(?:(?:dapa|empa|cana)?gliflozine?s?|i?sglt2i?|" + "|".join(_GLI_BRANDS) + r")\b"
+_SUL = r"\b(?:sulfamides? hypoglycemiants?|sul(?:f|ph)onylurees?|sul(?:f|ph)onylureas?|gliclazide|glimepiride|glibenclamide|glyburide|" + "|".join(_SUL_BRANDS) + r")\b"
+_GLI_WORDS = "inhibiteur inhibiteurs inhibitor inhibitors"
 
+_COMMON = {
+    "fr": "a ai au avec bonjour c ce d de des du elle elles en est et il ils j je l la le les ma mes mon ont ou prends qu que quel quelle quelles quels "
+          "quoi s sont sous suis sur t un une y",
+    "en": "a am an and are do does for hello hi i in is it m my of on s take taking that the these this to what with your"}
+_NORMAL = {"fr": "normal normale lie pourquoi", "en": "normal why"}
+_EFFECTS = {"fr": r"\beffets? (?:secondaires?|indesirables?)\b", "en": r"\b(?:side|adverse) effects?\b"}
+
+# Per language: key ideas that must all be present, then the other words allowed. The words of the key ideas are always allowed.
 _QUESTIONS = {
     "gliflozin_kidney": {
-        "fr": rf"(?:est-ce que )?(?:les? |la |l')?{_GLI_FR} (?:protegent?|protege)(?:-t)?(?:-(?:elles?|ils?))? (?:les |mes )?reins"
-              rf"|quels? (?:est|sont) (?:l'effet|les effets) {_OF}{_GLI_FR} sur les reins",
-        "en": rf"(?:do|does|can) {_GLI_EN} protect (?:the |my )?kidneys?"},
-    "gliflozin_effects": {"fr": _EFFECTS_FR + _GLI_FR, "en": _EFFECTS_EN + _GLI_EN},
+        "fr": ((_GLI, r"\breins?\b", r"\b(?:protegent?|protegee?s?|proteger|bon(?:ne)?s?|effets?)\b"), _GLI_WORDS + " peut peuvent pour"),
+        "en": ((_GLI, r"\bkidneys?\b", r"\b(?:protect(?:s|ing)?|good|help(?:s|ful)?)\b"), _GLI_WORDS + " can")},
+    "gliflozin_effects": {
+        "fr": ((_GLI, _EFFECTS["fr"]), _GLI_WORDS + " peut peuvent avoir"),
+        "en": ((_GLI, _EFFECTS["en"]), _GLI_WORDS + " can have has cause")},
     "gliflozin_urine": {
-        "fr": rf"je prends (?:une |des |de la |de l'|un )?{_GLI_FR} et j'ai (?:tres )?(?:souvent )?(?:envie|besoin) d'uriner(?: souvent)?"
-              r"(?: (?:est-ce|c'est) (?:normal|lie))?",
-        "en": rf"i take (?:an? )?{_GLI_EN} and i (?:often )?(?:need to |have to )?(?:urinate|pee)(?: often| a lot| more)?"
-              r"(?: is (?:that|this|it) normal)?"},
-    "sulfonylurea_effects": {"fr": _EFFECTS_FR + _SUL_FR, "en": _EFFECTS_EN + _SUL_EN},
+        "fr": ((_GLI, r"\b(?:urine[rs]?|pipi|pisse)\b", r"\b(?:souvent|beaucoup|frequemment|tout le temps)\b"),
+               _GLI_WORDS + " envie besoin fais fait faire plus tres depuis " + _NORMAL["fr"]),
+        "en": ((_GLI, r"\b(?:urinat(?:e|es|ing)|pee(?:ing)?)\b", r"\b(?:often|a lot|more|frequently|all the time)\b"),
+               _GLI_WORDS + " have make makes need since so you " + _NORMAL["en"])},
+    "sulfonylurea_effects": {
+        "fr": ((_SUL, _EFFECTS["fr"]), "peut peuvent avoir"),
+        "en": ((_SUL, _EFFECTS["en"]), "can have has cause")},
     "illness": {
-        "fr": r"(?:j'ai (?:un rhume|la grippe)|je suis (?:malade|enrhumee?)) et ma glycemie (?:monte|augmente)(?: pourquoi)?"
-              r"|pourquoi (?:ma|la) glycemie (?:monte|augmente)(?:-t-elle)? (?:quand (?:je suis|on est) malade|(?:avec|pendant) un rhume)",
-        "en": rf"i have (?:a cold|the flu) and my {_SUGAR} (?:is (?:high|rising|going up)|goes up|rises)(?: why)?"
-              rf"|why does my {_SUGAR} (?:go up|rise|increase) when i(?:'m| am) (?:sick|ill)"},
+        "fr": ((r"\b(?:rhume|grippe|malade|enrhumee?|maladie)\b", r"\b(?:glycemie|sucre|glucose)\b",
+                r"\b(?:monte(?:nt|r)?|augmente(?:nt|r)?|elevee?|haute?|grimpe)\b"),
+               "depuis faire fait on pendant plus peut quand lorsque taux sang trop " + _NORMAL["fr"]),
+        "en": ((r"\b(?:cold|flu|sick|ill|illness)\b", r"\b(?:sugar|glucose)\b", r"\b(?:high(?:er)?|ris(?:e|es|ing)|raises?|up|increas(?:e|es|ing))\b"),
+               "being blood can go goes going have having level levels when while you re " + _NORMAL["en"])},
     "after_meal_180": {
-        "fr": r"ma glycemie est (?:a|de) (?:180(?: mg/dl)?|1,80? g/l) apres (?:le|un|mon) repas(?: est-ce (?:trop )?(?:eleve|haut|normal))?",
-        "en": rf"my {_SUGAR} is 180(?: mg/dl)? after (?:a meal|my meal|meals|eating)(?: is (?:that|this|it) (?:too )?(?:high|normal))?"},
+        "fr": ((r"\b180\b", r"\bapres (?:(?:le|un|mon|avoir|les) )?(?:repas|mange|manger|dejeuner|diner)\b"),
+               "glycemie sucre taux deux 2 2h heures trop eleve elevee haut haute grave " + _NORMAL["fr"]),
+        "en": ((r"\b180\b", r"\bafter (?:(?:a|my|the) )?(?:meals?|eating|lunch|dinner|breakfast)\b"),
+               "blood sugar glucose level two 2 hours too high have bad " + _NORMAL["en"])},
     "pregnancy": {
-        "fr": r"je suis (?:enceinte et diabetique|diabetique et enceinte|enceinte et j'ai (?:le |du |un )?diabete)"
-              r" (?:que dois-je|que faut-il|qu'est-ce que je dois|qu'est-ce qu'il faut) surveiller"
-              r"|que (?:dois-je |faut-il )?surveiller (?:pendant (?:la|ma) grossesse|enceinte) (?:avec (?:le |un |du )?diabete|(?:quand|si) (?:on est|je suis) diabetique)",
-        "en": r"i(?:'m| am) (?:pregnant and (?:i )?(?:have diabetes|(?:am )?diabetic)|diabetic and pregnant) what should i (?:monitor|check|watch(?: for| out for)?)"
-              r"|what should i (?:monitor|check|watch(?: for)?) during pregnancy (?:with|if i have) diabetes"},
+        "fr": ((r"\b(?:enceinte|grossesse)\b", r"\bdiabet(?:e|ique)\b", r"\b(?:surveiller|surveillance|attention|(?:que|quoi|dois je|faut il) faire)\b"),
+               "comment dois faut faire femme on pendant pour quand si son"),
+        "en": ((r"\bpregnan(?:t|cy)\b", r"\bdiabet(?:es|ic)\b", r"\b(?:monitor(?:ing)?|watch|check|should i do|pay attention)\b"),
+               "during have how if should out when woman")},
 }
+# "I feel sick when my glucose rises" asks about the opposite cause.
+_REVERSED = re.compile(r"\b(?:quand|lorsque|si|when|if|while) (?:(?:ma|mon|la|le|my|the) )?(?:taux de |blood )?(?:glycemie|sucre|glucose|sugar)\b")
 
 _TRIALS = ("ADA_SOC26_S9", "Dedicated kidney outcomes trials in people with CKD and type 2 diabetes have shown that the SGLT2 inhibitors "
            "empagliflozin, canagliflozin, and dapagliflozin have beneficial effects on slowing progression of CKD and CV outcomes in this population")
@@ -136,9 +151,38 @@ ANSWERS = {
 }
 
 
+def _text(question):
+    q = re.sub(r"\bi?-?sglt[- ]?2", "sglt2", normalize(question))
+    # 180 mg/dL and 1.8 g/L are the same value. Any other unit stays an unknown word.
+    q = re.sub(r"(?<![\d.,])(?:180(?: ?mg ?/ ?dl)?|1[.,]80?(?: ?g ?/ ?l)?)(?![\d/]|[.,]\d)", " 180 ", q)
+    return " ".join(re.findall(r"[a-z0-9]+", q))
+
+
 def topic(question, lang):
-    q = " ".join(re.sub(r"(?<!\d),|,(?!\d)|[?.!]+\s*$", " ", normalize(question)).split())
-    return next((key for key, forms in _QUESTIONS.items() if lang in forms and re.fullmatch(forms[lang], q)), None)
+    q = _text(question)
+    if _REVERSED.search(q):
+        return None
+    for key, forms in _QUESTIONS.items():
+        ideas, extra = forms.get(lang, ((r"(?!)",), ""))
+        found = [re.findall(idea, q) for idea in ideas]
+        if all(found):
+            allowed = set((_COMMON[lang] + " " + extra).split()) | {w for group in found for hit in group for w in hit.split()}
+            if set(q.split()) <= allowed:
+                return key
+    return None
+
+
+def _brand_line(question, lang):
+    """Say what the brand is, since the answers only use the class name."""
+    for brand in _text(question).split():
+        names = _GLI_BRANDS.get(brand) or _SUL_BRANDS.get(brand)
+        if names:
+            gli = brand in _GLI_BRANDS
+            if lang == "fr":
+                article = "de l’" if names[0][0] == "e" else "de la " if gli else "du "
+                return f"{brand.capitalize()} contient {article}{names[0]}, {'une gliflozine' if gli else 'un sulfamide hypoglycémiant'}."
+            return f"{brand.capitalize()} contains {names[1]}, a {'gliflozin (SGLT2 inhibitor)' if gli else 'sulfonylurea'}."
+    return ""
 
 
 def assemble(question, lang, by_id):
@@ -163,4 +207,4 @@ def assemble(question, lang, by_id):
                 cited.append(f"[{n+1}]")
         text = french if lang == "fr" else english
         lines.append(f"{text} {''.join(cited)}." if cited else text)
-    return passages, "\n".join(lines), quotes
+    return passages, "\n".join(filter(None, [_brand_line(question, lang), *lines])), quotes
