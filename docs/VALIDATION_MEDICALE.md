@@ -2,6 +2,13 @@
 
 **Décision actuelle — emploi universitaire avec scénarios fictifs.** Aucune attestation médicale n’a été fournie. L’état technique de l’API indique que la revue clinique demeure en attente.
 
+## Documents à remettre au médecin
+
+- [dossier_medecin.docx](dossier_medecin.docx) : alertes, messages, résumés et réponses fixes à valider, modifier ou refuser. Commencer par les points 1.1, 1.12 et 3.6 à 3.13.
+- [relecture_references_fr.xlsx](relecture_references_fr.xlsx) : 20 réponses de référence en français, utilisées pour noter l’application.
+
+Les réponses fixes sont déjà affichées dans le prototype. Elles ne sont pas validées.
+
 ## Registre consolidé en vigueur
 
 Utiliser le [guide de revue](GUIDE_REVUE.md), le [registre des 232 dossiers](registre_medical_232.csv) et la [correspondance des 1 012 extractions](consolidation_1012.csv). Les chiffres et consignes des revues antérieures ci-dessous décrivent les lots historiques, avant regroupement.

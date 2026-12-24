@@ -107,11 +107,17 @@ classDiagram
 
 Relation représente les propriétés d’une arête Neo4j. Les types autorisés sont définis dans diaguide/graph.py. Un passage porte un identifiant lisible et une empreinte de contenu. Le numéro de ligne vid est propre à la version de l’index. Le texte reste dans le corpus JSONL.
 
+## Réponses fixes et contrôles des réponses
+
+`diaguide/prepared.py` contient sept réponses rédigées à l’avance, en français et en anglais. Une question doit contenir toutes les idées clés, et tout mot inconnu écarte la réponse fixe. Chaque affirmation médicale est liée à une citation exacte du corpus. Si une citation disparaît, la réponse entière est retirée. Les conseils généraux et la phrase qui explique un nom de marque n’ont pas de source.
+
+Pour les réponses rédigées par le modèle, `diaguide/rag.py` vérifie que chaque phrase s’appuie sur un passage et que la réponse traite la question. Il rejette les doses de médicament, les seuils inversés par rapport à la source et les comparaisons de médicaments. En cas de doute, DiaGuide répond « Je ne sais pas ».
+
 ## Contrats de service
 
 | Route | Entrée | Sortie ou condition |
 |---|---|---|
-| POST /chat | Question de 1 à 1 000 caractères, six messages précédents au maximum | Mode protégé obligatoire, statut, alerte, texte, sources, état du graphe |
+| POST /chat | Question de 1 à 1 000 caractères, historique limité par `HISTORY_TURNS` (64 échanges au maximum) | Mode protégé obligatoire, statut, alerte, texte, sources, état du graphe |
 | POST /stt | Fichier audio inférieur ou égal à 10 Mio et à 60 secondes | Texte, langue, confiance, vérification des nombres et alerte |
 | POST /tts | Texte de 5 000 caractères au maximum et langue | WAV |
 | GET /health | Aucune | Vie du processus et état clinique |
