@@ -109,7 +109,7 @@ Relation représente les propriétés d’une arête Neo4j. Les types autorisés
 
 ## Réponses fixes et contrôles des réponses
 
-`diaguide/prepared.py` contient sept réponses rédigées à l’avance, en français et en anglais. Une question doit contenir toutes les idées clés, et tout mot inconnu écarte la réponse fixe. Chaque affirmation médicale est liée à une citation exacte du corpus. Si une citation disparaît, la réponse entière est retirée. Les conseils généraux et la phrase qui explique un nom de marque n’ont pas de source.
+`diaguide/prepared.py` contient dix réponses rédigées à l’avance, en français et en anglais. Une question doit contenir toutes les idées clés, et tout mot inconnu écarte la réponse fixe. Chaque affirmation médicale est liée à une citation exacte du corpus. Si une citation disparaît, la réponse entière est retirée. Les conseils généraux et la phrase qui explique un nom de marque n’ont pas de source.
 
 Pour les réponses rédigées par le modèle, `diaguide/rag.py` vérifie que chaque phrase s’appuie sur un passage et que la réponse traite la question. Il rejette les doses de médicament, les seuils inversés par rapport à la source et les comparaisons de médicaments. En cas de doute, DiaGuide répond « Je ne sais pas ».
 

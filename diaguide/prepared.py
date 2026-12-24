@@ -1,4 +1,4 @@
-"""Prepared answers to seven questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to ten questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -7,13 +7,19 @@ import re
 
 from .emergency import normalize
 
-# Brand -> (French generic name, English generic name).
-_GLI_BRANDS = {"forxiga": ("dapagliflozine", "dapagliflozin"), "farxiga": ("dapagliflozine", "dapagliflozin"),
-               "jardiance": ("empagliflozine", "empagliflozin"), "invokana": ("canagliflozine", "canagliflozin")}
-_SUL_BRANDS = {"diamicron": ("gliclazide", "gliclazide"), "amarel": ("glimépiride", "glimepiride"),
-               "amaryl": ("glimépiride", "glimepiride"), "daonil": ("glibenclamide", "glibenclamide")}
+# Brand -> French and English generic names. The answers only use the class name.
+_GLI_BRANDS = {"forxiga": ("de la dapagliflozine", "dapagliflozin"), "farxiga": ("de la dapagliflozine", "dapagliflozin"),
+               "jardiance": ("de l’empagliflozine", "empagliflozin"), "invokana": ("de la canagliflozine", "canagliflozin")}
+_SUL_BRANDS = {"diamicron": ("du gliclazide", "gliclazide"), "amarel": ("du glimépiride", "glimepiride"),
+               "amaryl": ("du glimépiride", "glimepiride"), "daonil": ("du glibenclamide", "glibenclamide")}
+_GLP_BRANDS = {"ozempic": ("du sémaglutide", "semaglutide"), "wegovy": ("du sémaglutide", "semaglutide"), "rybelsus": ("du sémaglutide", "semaglutide"),
+               "victoza": ("du liraglutide", "liraglutide"), "trulicity": ("du dulaglutide", "dulaglutide")}
+_CLASSES = ((_GLI_BRANDS, "une gliflozine", "a gliflozin (SGLT2 inhibitor)"),
+            (_SUL_BRANDS, "un sulfamide hypoglycémiant", "a sulfonylurea"),
+            (_GLP_BRANDS, "un agoniste du GLP-1", "a GLP-1 receptor agonist"))
 _GLI = r"\b(?:(?:dapa|empa|cana)?gliflozine?s?|i?sglt2i?|" + "|".join(_GLI_BRANDS) + r")\b"
 _SUL = r"\b(?:sulfamides? hypoglycemiants?|sul(?:f|ph)onylurees?|sul(?:f|ph)onylureas?|gliclazide|glimepiride|glibenclamide|glyburide|" + "|".join(_SUL_BRANDS) + r")\b"
+_GLP = r"\b(?:(?:sema|lira|dula)glutide|a?glp1|" + "|".join(_GLP_BRANDS) + r")\b"
 _GLI_WORDS = "inhibiteur inhibiteurs inhibitor inhibitors"
 
 _COMMON = {
@@ -56,6 +62,27 @@ _QUESTIONS = {
         "en": ((r"\bpregnan(?:t|cy)\b", r"\bdiabet(?:es|ic)\b", r"\b(?:monitor(?:ing)?|watch|check|should i do|pay attention)\b"),
                "during have how if should out when woman")},
 }
+_QUESTIONS.update({
+    "glp1_nausea": {
+        "fr": ((_GLP, r"\b(?:nausees?|nauseeux|nauseeuse|envie de vomir|" + _EFFECTS["fr"][2:-2] + r")\b"),
+               "agoniste agonistes recepteurs analogue analogues donne donner provoque peut peuvent avoir depuis me sens " + _NORMAL["fr"]),
+        "en": ((_GLP, r"\b(?:nausea|nauseous|nauseated|queasy|" + _EFFECTS["en"][2:-2] + r")\b"),
+               "agonist agonists receptor ra ras can cause causes have has feel feeling make makes me since " + _NORMAL["en"])},
+    "kidney_care": {
+        "fr": ((r"\breins?\b", r"\b(?:proteger|preserver|garder (?:des|mes|ses|les) reins (?:sains|en bonne sante)|(?:eviter|prevenir) (?:les |des |une )?(?:problemes?|maladies?) (?:de|des|aux) reins)\b"),
+               "comment faire pour peut peux on ses avec quand si diabete diabetique type 1 2"),
+        "en": ((r"\bkidneys?\b", r"\b(?:protect|kidneys? healthy|healthy kidneys?)\b"),
+               "how can should have if when keep diabetes diabetic diabetics their type 1 2 people you")},
+    "eating": {
+        "fr": ((r"\bdiabet(?:e|iques?)\b", r"\b(?:aliments?|alimentation|nourriture|regime|manger quoi|quoi manger|"
+                r"qu(?:e| est ce que?) (?:(?:je|on|il|dois|doit|puis|peux|peut|faut|un|une|diabetique) )*manger)\b"),
+               "comment dois doit puis peut peux faut manger choisir privilegier eviter limiter interdits conseilles recommandes bons bonne meilleur meilleurs "
+               "alimentaire pour quand si on personne type 1 2"),
+        "en": ((r"\bdiabet(?:es|ics?)\b", r"\b(?:foods?|diet|what (?:(?:should|can|do|to|could|i|a|diabetics?|people|with|diabetes) )*eat)\b"),
+               "eat can should could best good healthy choose avoid limit which when have if people person someone type 1 2")},
+})
+# A known kidney disease needs its own follow-up, not general prevention.
+_KIDNEY_DISEASE = re.compile(r"\bj ai (?:une |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?kidney\b")
 # "I feel sick when my glucose rises" asks about the opposite cause.
 _REVERSED = re.compile(r"\b(?:quand|lorsque|si|when|if|while) (?:(?:ma|mon|la|le|my|the) )?(?:taux de |blood )?(?:glycemie|sucre|glucose|sugar)\b")
 
@@ -148,11 +175,68 @@ ANSWERS = {
          (("MSPS_RBP_DT2_2013", "A chaque consultation : mesure du poids et de la tension artérielle, ECBU, uricémie, recherche de protéinurie."),)),
         ("Contactez rapidement votre médecin pour organiser ce suivi, fixer vos objectifs de glycémie et vérifier vos médicaments. Cette liste n’est pas complète.",
          "Contact your doctor soon to plan this follow-up, set your glucose goals and review your medicines. This list is not complete.", ())),
+    "glp1_nausea": (
+        ("Les agonistes du GLP-1 peuvent provoquer des nausées et des vomissements",
+         "GLP-1 receptor agonists can cause nausea and vomiting",
+         (("ADA_SOC26_S9", "There is no direct evidence for the use of GLP-1 RAs for PI3K inhibitor–induced hyperglycemia. They should not be considered for treatment "
+           "in this circumstance at this time due to their uncertain effect on PI3K inhibitor efficacy (based on their increase in insulin secretion) "
+           "and the potential to cause nausea and vomiting."),)),
+        ("Les troubles digestifs font partie de leurs effets indésirables. Ils sont décrits comme réversibles",
+         "Digestive problems are among their side effects. They are described as reversible",
+         (("MSPS_RBP_DT2_2013", "Effets secondaires : troubles digestifs réversibles"),)),
+        ("Des pancréatites aiguës ont été signalées, sans que le lien avec ces médicaments soit prouvé",
+         "Acute pancreatitis has been reported, but a link with these medicines has not been proven",
+         (("ADA_SOC26_S9", "Pancreatitis: acute pancreatitis has been reported, but causality has not been established; do not initiate if at high risk for pancreatitis"),)),
+        ("Mal de ventre fort ou qui dure, vomissements répétés, ou impossibilité de boire : cherchez une aide médicale sans attendre.",
+         "Severe or lasting stomach pain, repeated vomiting, or being unable to drink: get medical help without delay.", ()),
+        ("Ne modifiez pas votre traitement seul. Parlez-en à votre médecin ou à votre pharmacien. Cette liste n’est pas complète.",
+         "Do not change your treatment on your own. Talk to your doctor or pharmacist. This list is not complete.", ())),
+    "kidney_care": (
+        ("Essayez d’atteindre vos objectifs de glycémie et de tension : c’est le meilleur moyen de prévenir ou de ralentir la maladie rénale liée au diabète",
+         "Try to reach your blood glucose and blood pressure goals: this is the best way to prevent or slow diabetes-related kidney disease",
+         (("NIDDK_KIDNEY_EN", "The best way to slow or prevent diabetes-related kidney disease is to try to reach your blood glucose and blood pressure goals."),)),
+        ("Ne fumez pas, limitez le sel, bougez régulièrement et gardez un poids sain",
+         "Do not smoke, limit salt, be active regularly and keep a healthy weight",
+         (("NIDDK_KIDNEY_EN", "Stop smoking."), ("NIDDK_KIDNEY_EN", "limit salt and sodium"),
+          ("NIDDK_KIDNEY_EN", "Make physical activity part of your routine."), ("NIDDK_KIDNEY_EN", "Stay at or get to a healthy weight."))),
+        ("Parlez à votre médecin ou à votre pharmacien de tous vos médicaments, même ceux pris sans ordonnance",
+         "Tell your doctor or pharmacist about all your medicines, including those bought without a prescription",
+         (("NIDDK_KIDNEY_EN", "of the medicines you take, including overthe-counter medicines."),)),
+        ("Faites contrôler vos reins chaque année si vous avez un diabète de type 2, ou un type 1 depuis plus de 5 ans. La maladie rénale ne donne souvent aucun symptôme",
+         "Get your kidneys tested every year if you have type 2 diabetes, or have had type 1 for more than 5 years. Kidney disease often has no symptoms",
+         (("NIDDK_KIDNEY_EN", "You should get tested every year for kidney disease if you \n\nhave type 2 diabetes \n\nhave had type 1 diabetes for more than 5 years"),
+          ("NIDDK_KIDNEY_EN", "Most people with diabetic kidney disease do not have symptoms."))),
+        ("Si vous avez déjà une maladie rénale, demandez à votre médecin ce qui s’applique à votre cas.",
+         "If you already have kidney disease, ask your doctor what applies to you.", ())),
+    "eating": (
+        ("Il n’y a pas un seul bon menu. Vous pouvez choisir des légumes, des fruits, des céréales complètes, des aliments riches en protéines et des produits laitiers ou végétaux",
+         "There is no single right menu. You can choose vegetables, fruits, whole grains, protein foods, and dairy or plant-based dairy products",
+         (("NIDDK_EATING", "There is no right or wrong way to choose healthy foods and drinks that may help manage your diabetes. Healthy meal plans for people who have "
+           "diabetes may include\n\ndairy or plant-based dairy products\n\nfruits\n\nnonstarchy vegetables\n\nprotein foods\n\nwhole grains"),)),
+        ("Pour composer une assiette : une moitié de légumes peu riches en amidon (salade verte, carottes, haricots verts), un quart de glucides riches en fibres "
+         "(riz complet, légumes secs, fruits) et un quart de protéines (viande maigre, poisson, tofu)",
+         "To build a plate: one half nonstarchy vegetables (leafy greens, carrots, green beans), one quarter high-fiber carbs "
+         "(brown rice, beans, fruits) and one quarter protein (lean meat, fish, tofu)",
+         (("NIDDK_EATING", "Nonstarchy vegetables—such as leafy greens, peppers, carrots, or green beans—should make up half of your plate."),
+          ("NIDDK_EATING", "Carb foods that are high in fiber—such as brown rice, whole grains, beans, or fruits—should make up one-quarter of your plate."),
+          ("NIDDK_EATING", "Protein foods—such as lean meats, fish, dairy, or tofu or other soy products—should make up one quarter of your plate."))),
+        ("Limitez les graisses saturées, le sel, les gâteaux, les biscuits et les boissons sucrées, y compris les jus. Préférez l’eau",
+         "Limit saturated fat, salt, cakes, cookies and sweet drinks, including juice. Prefer water",
+         (("NIDDK_EATING", "Try to plan meals and snacks that have fewer\n\nfoods high in saturated fat\n\nfoods high in sodium, a mineral found in salt\n\n"
+           "sugary foods, such as cookies and cakes, and sweet drinks, such as soda, juice, flavored coffee, and sports drinks"),
+          ("NIDDK_EATING", "Also try to choose drinks with little or no added sugar, such as tap or bottled water"))),
+        ("Limitez aussi l’alcool. Avec l’insuline ou certains médicaments, il peut faire trop baisser la glycémie",
+         "Limit alcohol too. With insulin or certain medicines, it can make your blood glucose drop too low",
+         (("NIDDK_EATING", "You should also limit how much alcohol you drink. If you take insulin or certain diabetes medicines, drinking alcohol can make your blood glucose level drop too low"),)),
+        ("Pour un plan adapté à vous, demandez à votre médecin ou à un diététicien, surtout en cas de grossesse ou de maladie rénale. "
+         "En cas d’hypoglycémie, suivez les consignes de votre équipe soignante.",
+         "For a plan that suits you, ask your doctor or a dietitian, especially if you are pregnant or have kidney disease. "
+         "If your blood glucose is low, follow your care team's instructions.", ())),
 }
 
 
 def _text(question):
-    q = re.sub(r"\bi?-?sglt[- ]?2", "sglt2", normalize(question))
+    q = re.sub(r"\bglp[- ]?1", "glp1", re.sub(r"\bi?-?sglt[- ]?2", "sglt2", normalize(question)))
     # 180 mg/dL and 1.8 g/L are the same value. Any other unit stays an unknown word.
     q = re.sub(r"(?<![\d.,])(?:180(?: ?mg ?/ ?dl)?|1[.,]80?(?: ?g ?/ ?l)?)(?![\d/]|[.,]\d)", " 180 ", q)
     return " ".join(re.findall(r"[a-z0-9]+", q))
@@ -160,7 +244,7 @@ def _text(question):
 
 def topic(question, lang):
     q = _text(question)
-    if _REVERSED.search(q):
+    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q):
         return None
     for key, forms in _QUESTIONS.items():
         ideas, extra = forms.get(lang, ((r"(?!)",), ""))
@@ -174,14 +258,11 @@ def topic(question, lang):
 
 def _brand_line(question, lang):
     """Say what the brand is, since the answers only use the class name."""
-    for brand in _text(question).split():
-        names = _GLI_BRANDS.get(brand) or _SUL_BRANDS.get(brand)
-        if names:
-            gli = brand in _GLI_BRANDS
-            if lang == "fr":
-                article = "de l’" if names[0][0] == "e" else "de la " if gli else "du "
-                return f"{brand.capitalize()} contient {article}{names[0]}, {'une gliflozine' if gli else 'un sulfamide hypoglycémiant'}."
-            return f"{brand.capitalize()} contains {names[1]}, a {'gliflozin (SGLT2 inhibitor)' if gli else 'sulfonylurea'}."
+    for word in _text(question).split():
+        for brands, french, english in _CLASSES:
+            if word in brands:
+                return (f"{word.capitalize()} contient {brands[word][0]}, {french}." if lang == "fr"
+                        else f"{word.capitalize()} contains {brands[word][1]}, {english}.")
     return ""
 
 

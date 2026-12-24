@@ -42,7 +42,7 @@ Certaines questions simples sont comprises, par exemple « شنو أسباب ا�
 
 ### Réponses préparées à l’avance
 
-Certaines réponses ne sont pas rédigées par le modèle d’IA au moment de la question. C’est le cas de sept questions fréquentes (par exemple les effets indésirables des gliflozines ou la surveillance pendant la grossesse) et de résumés sur le sommeil, l’activité physique et les glucides. Elles sont liées à des extraits précis des documents et restent à valider par un médecin. Si vous ajoutez un symptôme ou un détail, la réponse préparée aux questions fréquentes n’est pas utilisée.
+Certaines réponses ne sont pas rédigées par le modèle d’IA au moment de la question. C’est le cas de dix questions fréquentes (par exemple les effets indésirables des gliflozines ou la surveillance pendant la grossesse) et de résumés sur le sommeil, l’activité physique et les glucides. Elles sont liées à des extraits précis des documents et restent à valider par un médecin. Si vous ajoutez un symptôme ou un détail, la réponse préparée aux questions fréquentes n’est pas utilisée.
 
 ## 3. Alerte d'urgence
 

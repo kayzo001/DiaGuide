@@ -11,7 +11,7 @@ DiaGuide répond à des questions générales sur le diabète, en français ou e
 - **Réponses avec sources.** Chaque réponse documentaire renvoie aux passages utilisés. Si l’information manque, DiaGuide répond « Je ne sais pas ».
 - **Alertes d’urgence.** Certains signes et certaines valeurs de glycémie affichent une alerte avant toute réponse.
 - **Refus.** DiaGuide ne donne ni diagnostic, ni dose, ni changement de traitement.
-- **Réponses fixes.** Sept questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
+- **Réponses fixes.** Dix questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
 - **Voix.** La dictée et la lecture audio fonctionnent localement.
 - **Espace médical.** Une interface séparée sert à relire les contenus et à consigner les avis.
 
