@@ -59,6 +59,19 @@ Deux pages de l’Assurance Maladie française (ameli.fr) étaient aussi utiles.
 
 Le modèle d’IA refusait « Can I take insulin on a plane? » comme une demande de dose. Il ne peut plus refuser une question reconnue par une réponse fixe. Les règles sur les doses passent toujours avant, sauf pour la question du voyage, où « take » veut dire « emporter ». « Can I take Ozempic with nausea? » reste refusé.
 
+### Messages d’urgence adressés à la bonne personne
+
+« J’ai pris trop d’insuline » recevait « restez avec la personne ». Le message dit maintenant « vous » à la personne en danger. Les consignes pour un aidant restent affichées quand le message parle de quelqu’un d’autre, ou en cas de doute.
+
+| Contrôle | Résultat |
+|---|---|
+| 45 messages écrits après les règles | 44 bien adressés du premier coup, puis 45. L’erreur affichait quand même les consignes pour un aidant |
+| Idées suicidaires d’un proche | Le message demandait de préparer les médicaments. Il demande maintenant de les éloigner |
+| Suite Python complète avec Neo4j | 250 tests réussis |
+| Application installée, 7 urgences | 7 alertes, chacune adressée à la bonne personne |
+
+Ces textes attendent l’avis du médecin (points 2.7 à 2.10).
+
 ## Essais du 23 décembre 2026
 
 Essais locaux sur la révision beb27b3 du 22 décembre 2026, avec la pile Docker existante, sur processeur. Le code et les données de cette pile sont identiques à ceux du dépôt.

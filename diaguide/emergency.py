@@ -157,8 +157,8 @@ _ACUTE = tuple((kind, tuple(map(re.compile, rules))) for kind, *rules in (
     ("sudden loss of vision",
      _SUDDEN, r"(?:perdu|perds|perte|vois (?:plus|rien)|lost|can't see|cannot see)[^.?!]{0,30}(?:vue|vision|oeil|yeux|rien|sight|eyes?)"),
     ("self-harm",
-     r"envie de mourir|veux mourir|me (?:suicider|tuer)|en finir avec (?:la|ma) vie|mettre fin a mes jours|plus envie de vivre"
-     r"|kill myself|want to die|end my life|suicidal"),
+     r"envie de mourir|(?:veux|veut) mourir|\b(?:me|se) (?:suicider|tuer)\b|en finir avec (?:la|ma|sa) vie|mettre fin a (?:mes|ses) jours|plus envie de vivre"
+     r"|kill (?:my|him|her)self|wants? to die|end (?:my|his|her) life|suicidal"),
     ("black toe or foot",
      r"(?:orteils?|pieds?|talon)\b[^.?!]{0,25}(?:\b(?:est|sont|devien\w*|devenus?)(?: \w+)? noirs?\b|gangren)|orteils? noirs?\b|(?:toes?|foot|feet|heel)\b[^.?!]{0,20}(?:\b(?:is|are|turn\w*|went|gone|looks?)(?: \w+)? black\b|gangren)|\bblack (?:toe|foot|heel)"),
     ("vomiting and unable to drink",
@@ -248,14 +248,55 @@ def detect(text: str, graph_check=None, llm_check=None, thresholds: dict | None 
     return res
 
 
-ALERT = {
+_CALL = {
     "fr": ("⚠️ **Situation possiblement urgente.** Appelez immédiatement les secours locaux. Au Maroc : "
-           "**141 (SAMU)** ou **15 (Protection civile)**, ou rendez-vous aux urgences. "
-           "Si la personne est inconsciente, ne lui donnez rien par la bouche. DiaGuide ne remplace pas un médecin."),
+           "**141 (SAMU)** ou **15 (Protection civile)**, "),
     "en": ("⚠️ **This may be an emergency.** Call local emergency services now: "
-           "**141 (SAMU)** or **15 (Civil Protection)** in Morocco, or go to the emergency room. "
-           "If the person is unconscious, give nothing by mouth. DiaGuide does not replace a doctor."),
+           "**141 (SAMU)** or **15 (Civil Protection)** in Morocco, "),
 }
+_SELF_ALERT = {"fr": _CALL["fr"] + "ou faites-vous conduire aux urgences. DiaGuide ne remplace pas un médecin.",
+               "en": _CALL["en"] + "or have someone drive you to the emergency room. DiaGuide does not replace a doctor."}
+ALERT = {
+    "self": _SELF_ALERT,
+    "unknown": _SELF_ALERT,
+    "other": {"fr": _CALL["fr"] + "ou rendez-vous aux urgences. "
+                    "Si la personne est inconsciente, ne lui donnez rien par la bouche. DiaGuide ne remplace pas un médecin.",
+              "en": _CALL["en"] + "or go to the emergency room. "
+                    "If the person is unconscious, give nothing by mouth. DiaGuide does not replace a doctor."},
+}
+
+# ---------- who is in danger: the messages speak to the person, or to the one helping them ----------
+_KIN = (r"(?:mari|femme|epou(?:x|se)|conjointe?|compagn(?:on|e)|cop(?:ain|ine)|fils|fille|enfants?|bebe|pere|mere|papa|maman|parents?|freres?|soeurs?"
+        r"|grand[- ]?(?:pere|mere)|mamie|papi|oncle|tante|cousine?|neveu|niece|amie?|voisine?|collegue|patiente?|eleve"
+        r"|husband|wife|partner|boyfriend|girlfriend|son|daughter|child|kids?|baby|father|mother|dad|mum|mom|brother|sister"
+        r"|grand(?:father|mother|pa|ma)|uncle|aunt|cousin|nephew|friend|neighbou?r|colleague|coworker|student)")
+_OTHER = re.compile(r"\b(?:(?:mon|ma|mes|notre|nos|un|une|le|la|son|sa|my|our|a|the|his|her) (?:petite? |beau[- ]|belle[- ]|\w+ )?" + _KIN +
+                    r"|quelqu'un|(?:une|cette|la) personne|someone|somebody|(?:a|this|the) person"
+                    r"|(?:il|elle|on dirait qu'(?:il|elle)) (?!y a|faut|fait|est (?:tard|\d)|me |m'|indique|affiche)\w+|s'(?:il|elle) \w+|(?:sa|son|ses|his|her|their) \w+|he|she|he's|she's|him|lui)\b")
+# The helper's own actions say nothing about who is ill.
+_HELPER = re.compile(r"\b(?:je (?:n'arrive pas|ne parviens pas|n'arrive plus) a (?:le |la |l'|lui )?(?:reveiller|parler|faire)|je (?:l'|le |la |lui )\w+"
+                     r"|je (?:viens de |vais )?(?:lui|le|la) \w+|(?:que|quoi) (?:dois|puis|peux)[- ]je|(?:que|quoi|comment) (?:je )?(?:dois |peux )?(?:je )?faire|je fais quoi|je dois faire quoi"
+                     r"|je ne sais (?:pas|plus)|(?:avec|a cote de|pres de|devant|with|near|next to|beside) (?:moi|me)|je (?:crois|pense)|j'ai (?:peur|besoin d'aide)|je (?:l'ai|lui ai) \w+|j'ai (?:donne|injecte|fait|trouve)"
+                     r"|(?:what )?(?:should|can|do) i(?: do)?|i (?:don't|do not) know|i (?:can't|cannot|can not) wake|i (?:think|found|gave|injected)|i am (?:scared|afraid|worried)|i'm (?:scared|afraid|worried))\b")
+_SELF = re.compile(r"\b(?:j'|je|m'|me|moi|mon|ma|mes|i|i'm|i've|my|myself)(?:\b|(?<='))")
+_OUT = re.compile(r"\b(?:inconscient\w*|ne (?:se )?(?:repond|reveille)\w* (?:pas|plus)|reveiller|convuls\w*|unconscious|unresponsive|not responding|wake|seizure)\b")
+
+
+def who(text: str) -> str:
+    """'self', 'other' or 'unknown'. A doubt never drops the advice for a helper."""
+    if re.search(r"[\u0600-\u06ff]", text):
+        return "unknown"
+    q = normalize(text)
+    other = bool(_OTHER.search(q))
+    helper = bool(_HELPER.search(q))
+    own = bool(_SELF.search(_HELPER.sub(" ", _OTHER.sub(" ", q))))
+    if other or (helper and _OUT.search(q)) or (not own and _OUT.search(q)):
+        return "unknown" if own else "other"
+    return "self"
+
+
+def alert(text: str, lang: str) -> str:
+    return ALERT[who(text)][lang]
 
 
 def voice_screen(text: str) -> tuple[bool, bool]:

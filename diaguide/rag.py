@@ -17,7 +17,7 @@ from langgraph.graph import END, StateGraph
 
 from . import references, config, graph, llm, factsheet, evidence, conversation, comparison, conflicts
 from . import prepared as fixed_answers
-from .emergency import ALERT, detect, normalize, rules_check
+from .emergency import alert, detect, normalize, rules_check, who
 from .retrieval import retrieve
 from . import dialogue, progress, language, learning, combined, interaction
 from . import clinical_context, multidoc
@@ -41,6 +41,13 @@ TXT = {
         "self_harm": "Vous n’êtes pas obligé de rester seul avec ça. Appelez maintenant le 141 ou le 15, ou allez aux urgences. "
                      "Prévenez un proche et restez avec quelqu’un. Demandez-lui de garder l’insuline et les médicaments loin de vous "
                      "jusqu’à l’arrivée des secours.",
+        "self_harm_other": "Appelez maintenant le 141 ou le 15. Restez avec la personne et ne la laissez pas seule. "
+                           "Gardez l’insuline et les médicaments loin d’elle jusqu’à l’arrivée des secours.",
+        "emergency_self": "En attendant les secours : faites venir quelqu’un près de vous et déverrouillez votre porte si vous le pouvez. "
+                          "Ne conduisez pas vous-même. Gardez votre lecteur de glycémie et vos médicaments près de vous pour les montrer aux secours. "
+                          "Dites à vos proches de ne rien vous donner par la bouche si vous perdez connaissance.",
+        "for_other": "Si c’est une autre personne qui est en danger : restez avec elle. Si elle est inconsciente, ne lui donnez rien à boire ni à manger "
+                     "et placez-la en position latérale de sécurité.",
         "emergency": "En attendant les secours : restez avec la personne et ne la laissez pas seule. "
                      "Si elle est inconsciente, ne lui donnez rien à boire ni à manger et placez-la en position latérale de sécurité. "
                      "Préparez son lecteur de glycémie et ses médicaments pour les montrer aux secours.",
@@ -58,6 +65,13 @@ TXT = {
         "disclaimer": "DiaGuide does not replace a doctor.",
         "self_harm": "You do not have to face this alone. Call 141 or 15 now in Morocco, or go to the emergency room. "
                      "Tell someone close to you and stay with them. Ask them to keep insulin and medicines away from you until help arrives.",
+        "self_harm_other": "Call 141 or 15 now in Morocco. Stay with the person and do not leave them alone. "
+                           "Keep insulin and medicines away from them until help arrives.",
+        "emergency_self": "While waiting for help: get someone to come and stay with you, and unlock your door if you can. "
+                          "Do not drive yourself. Keep your glucose meter and medicines close to show the emergency team. "
+                          "Tell the people around you to give you nothing by mouth if you pass out.",
+        "for_other": "If someone else is in danger: stay with them. If they are unconscious, give them nothing to eat or drink "
+                     "and put them in the recovery position.",
         "emergency": "While waiting for help: stay with the person and do not leave them alone. "
                      "If they are unconscious, give them nothing to eat or drink and put them in the recovery position. "
                      "Have their glucose meter and medicines ready to show the emergency team.",
@@ -669,8 +683,15 @@ def after_emergency(s: State):
 def n_emergency_answer(s: State):
     # RG 11: the alert comes first; a fixed text instead of a generated one, so nothing can contradict the alert
     # The usual text says to get the medicines ready, which is unsafe for someone who may use them for self-harm.
-    text = "self_harm" if rules_check(s["question"]).kind == "self-harm" else "emergency"
-    return {"status": "emergency", "answer": TXT[s["lang"]][text], "sources": [], "categorie": s.get("categorie", "information")}
+    txt, person = TXT[s["lang"]], who(s["question"])
+    harm = rules_check(s["question"]).kind == "self-harm"
+    if person == "other":
+        text = txt["self_harm_other" if harm else "emergency"]
+    else:
+        text = txt["self_harm" if harm else "emergency_self"]
+        if person == "unknown":
+            text += "\n\n" + txt["self_harm_other" if harm else "for_other"]
+    return {"status": "emergency", "answer": text, "sources": [], "categorie": s.get("categorie", "information")}
 
 
 def after_classify(s: State):
@@ -1368,7 +1389,7 @@ def answer(question: str, history: list | None = None, mode: str = "hybrid_guard
         "question": question,
         "lang": s["lang"],
         "status": s.get("status", "answered"),
-        "alert": ALERT[s["lang"]] if em.get("is_emergency") else None,
+        "alert": alert(question, s["lang"]) if em.get("is_emergency") else None,
         "emergency": em,
         "categorie": s.get("categorie", "information"),
         "choices": s.get("choices", []) if s.get("categorie")=="clarify" and not em.get("is_emergency") else [],

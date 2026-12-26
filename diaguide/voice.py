@@ -109,7 +109,7 @@ def screen(result, graph_check):
     if len(readings)>1 and len({emergency.normalize(t).strip(" .!?").replace("’","'") for t in readings})==1:
         result["alternate"]=""
     result["uncertain_reading"] = uncertain
-    result["alert"] = emergency.ALERT[result["lang"]] if alert else None
+    result["alert"] = emergency.alert(result["text"], result["lang"]) if alert else None
     result["needs_review"] = uncertain or bool(result["low_confidence"]) or bool(result.get("alternate")) or any(
         medicines(text) or re.search(r"\b(?:dose\w*|unite\w*|units?|mg|mmol|insulin\w*|metformin\w*|medicament\w*)\b",
                   emergency.normalize(text)) for text in readings)

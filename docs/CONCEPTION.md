@@ -117,6 +117,8 @@ Pour les réponses rédigées par le modèle, `diaguide/rag.py` vérifie que cha
 
 `diaguide/emergency.py` applique des règles fixes avant toute recherche. Les règles RG 08 et RG 09 portent sur la glycémie, les troubles de la conscience et l’acidocétose. D’autres règles couvrent le surdosage d’insuline ou de sulfamide, la douleur dans la poitrine, les signes d’AVC, la perte soudaine de la vue, l’orteil noir, les vomissements avec impossibilité de boire, les vomissements sous gliflozine, le lecteur qui affiche « HI » et les idées suicidaires. Ces règles visent une situation actuelle : une question générale, un fait ancien ou une négation passe au modèle d’IA, qui peut aussi lancer l’alerte.
 
+Le texte s’adresse à la personne en danger si elle écrit elle-même, ou à celle qui l’aide. En cas de doute, il s’adresse à la personne en danger, puis ajoute une phrase pour un aidant.
+
 Une personne qui parle de se tuer reçoit un message propre, qui demande d’éloigner l’insuline et les médicaments. Toutes ces règles attendent l’avis d’un médecin.
 
 ## Contrats de service

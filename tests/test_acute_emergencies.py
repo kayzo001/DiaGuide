@@ -142,7 +142,7 @@ class AcuteRules(unittest.TestCase):
             answer = rag.n_emergency_answer({"lang": lang, "question": q})["answer"]
             self.assertIn(words, answer)
             self.assertNotEqual(answer, rag.TXT[lang]["emergency"])
-        self.assertEqual(rag.n_emergency_answer({"lang": "fr", "question": "Mon orteil est devenu noir"})["answer"], rag.TXT["fr"]["emergency"])
+        self.assertEqual(rag.n_emergency_answer({"lang": "fr", "question": "Mon orteil est devenu noir"})["answer"], rag.TXT["fr"]["emergency_self"])
 
     def test_long_message_stays_fast(self):
         for words in ("ma poitrine et mon insuline double par erreur je ne vois plus ", "soudain perdu perdu ", "a pris insuline par erreur "):
