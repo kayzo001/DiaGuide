@@ -109,9 +109,15 @@ Relation représente les propriétés d’une arête Neo4j. Les types autorisés
 
 ## Réponses fixes et contrôles des réponses
 
-`diaguide/prepared.py` contient dix réponses rédigées à l’avance, en français et en anglais. Une question doit contenir toutes les idées clés, et tout mot inconnu écarte la réponse fixe. Chaque affirmation médicale est liée à une citation exacte du corpus. Si une citation disparaît, la réponse entière est retirée. Les conseils généraux et la phrase qui explique un nom de marque n’ont pas de source.
+`diaguide/prepared.py` contient treize réponses rédigées à l’avance, en français et en anglais. Une question doit contenir toutes les idées clés, et tout mot inconnu écarte la réponse fixe. Chaque affirmation médicale est liée à une citation exacte du corpus. Si une citation disparaît, la réponse entière est retirée. Les conseils généraux et la phrase qui explique un nom de marque n’ont pas de source.
 
 Pour les réponses rédigées par le modèle, `diaguide/rag.py` vérifie que chaque phrase s’appuie sur un passage et que la réponse traite la question. Il rejette les doses de médicament, les seuils inversés par rapport à la source et les comparaisons de médicaments. En cas de doute, DiaGuide répond « Je ne sais pas ».
+
+## Détection des urgences
+
+`diaguide/emergency.py` applique des règles fixes avant toute recherche. Les règles RG 08 et RG 09 portent sur la glycémie, les troubles de la conscience et l’acidocétose. D’autres règles couvrent le surdosage d’insuline ou de sulfamide, la douleur dans la poitrine, les signes d’AVC, la perte soudaine de la vue, l’orteil noir, les vomissements avec impossibilité de boire, les vomissements sous gliflozine, le lecteur qui affiche « HI » et les idées suicidaires. Ces règles visent une situation actuelle : une question générale, un fait ancien ou une négation passe au modèle d’IA, qui peut aussi lancer l’alerte.
+
+Une personne qui parle de se tuer reçoit un message propre, qui demande d’éloigner l’insuline et les médicaments. Toutes ces règles attendent l’avis d’un médecin.
 
 ## Contrats de service
 

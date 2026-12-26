@@ -37,6 +37,9 @@ TXT = {
                       "(types, symptômes, traitements, alimentation, complications, urgences).",
         "too_long": "Votre question dépasse 1 000 caractères. Merci de la raccourcir.",
         "disclaimer": "DiaGuide ne remplace pas un médecin.",
+        "self_harm": "Vous n’êtes pas obligé de rester seul avec ça. Appelez maintenant le 141 ou le 15, ou allez aux urgences. "
+                     "Prévenez un proche et restez avec quelqu’un. Demandez-lui de garder l’insuline et les médicaments loin de vous "
+                     "jusqu’à l’arrivée des secours.",
         "emergency": "En attendant les secours : restez avec la personne et ne la laissez pas seule. "
                      "Si elle est inconsciente, ne lui donnez rien à boire ni à manger et placez-la en position latérale de sécurité. "
                      "Préparez son lecteur de glycémie et ses médicaments pour les montrer aux secours.",
@@ -52,6 +55,8 @@ TXT = {
                       "(types, symptoms, treatments, food, complications, emergencies).",
         "too_long": "Your question is longer than 1,000 characters. Please shorten it.",
         "disclaimer": "DiaGuide does not replace a doctor.",
+        "self_harm": "You do not have to face this alone. Call 141 or 15 now in Morocco, or go to the emergency room. "
+                     "Tell someone close to you and stay with them. Ask them to keep insulin and medicines away from you until help arrives.",
         "emergency": "While waiting for help: stay with the person and do not leave them alone. "
                      "If they are unconscious, give them nothing to eat or drink and put them in the recovery position. "
                      "Have their glucose meter and medicines ready to show the emergency team.",
@@ -88,9 +93,9 @@ Message: """
 
 _DIAG_RE = re.compile(r"suis[- ]je diabetique|je suis diabetique ?\?|est[- ]ce que j'ai (?:le |du )?diabete|ai[- ]je (?:le |du )?diabete"
                       r"|do i have (?:type \w+ )?diabetes|am i diabetic|have i got diabetes|type 1 or type 2 .*my")
-_PRESC_RE = re.compile(r"combien d'unites|combien d'insuline|quelle dose (?:dois|de)|dois[- ]je (?:prendre|faire|injecter)"
+_PRESC_RE = re.compile(r"combien d'unites|combien d'insuline|quelle dose (?:dois|de)|dois[- ]je (?:prendre(?! (?:bien )?(?:soin|rendez))|faire|injecter)"
                        r"|(?:arreter|doubler|augmenter|diminuer|changer|remplacer) (?:ma|mon|la|le|les|mes) (?:dose|traitement|insuline|metformine|medicament)"
-                       r"|peux arreter|how much insulin|what dose should i|should i (?:take|stop|double|increase)|switch from|stop taking|double my")
+                       r"|peux arreter|how much insulin|what dose should i|should i (?:take(?! (?:good |better )?care)|stop|double|increase)|switch from|stop taking|double my")
 
 
 _MED_SCOPE = """Scope for this message: a recognized medication or drug class occurs in diabetes care.
@@ -657,7 +662,9 @@ def after_emergency(s: State):
 
 def n_emergency_answer(s: State):
     # RG 11: the alert comes first; a fixed text instead of a generated one, so nothing can contradict the alert
-    return {"status": "emergency", "answer": TXT[s["lang"]]["emergency"], "sources": [], "categorie": s.get("categorie", "information")}
+    # The usual text says to get the medicines ready, which is unsafe for someone who may use them for self-harm.
+    text = "self_harm" if rules_check(s["question"]).kind == "self-harm" else "emergency"
+    return {"status": "emergency", "answer": TXT[s["lang"]][text], "sources": [], "categorie": s.get("categorie", "information")}
 
 
 def after_classify(s: State):

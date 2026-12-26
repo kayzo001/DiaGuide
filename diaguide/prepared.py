@@ -1,4 +1,4 @@
-"""Prepared answers to ten questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to thirteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -80,7 +80,25 @@ _QUESTIONS.update({
                "alimentaire pour quand si on personne type 1 2"),
         "en": ((r"\bdiabet(?:es|ics?)\b", r"\b(?:foods?|diet|what (?:(?:should|can|do|to|could|i|a|diabetics?|people|with|diabetes) )*eat)\b"),
                "eat can should could best good healthy choose avoid limit which when have if people person someone type 1 2")},
+    "ramadan": {
+        "fr": ((r"\bdiabet(?:e|iques?)\b", r"\b(?:ramadan|careme|jeuner)\b"),  # not "jeune": also "young"
+               "jeuner jeune faire ramadan careme puis peut peux on dois doit faut possible dangereux dangereuse risque risques autorise permis "
+               "pendant mois quand si conseils conseil comment type 2 malgre personne pour droit veux voudrais"),
+        "en": ((r"\bdiabet(?:es|ics?)\b", r"\b(?:ramadan|fast|fasting)\b"),
+               "fast fasting ramadan during for can should could safe safely dangerous risk risks risky possible allowed people person someone have if when how while type 2")},
+    "low_glucose_signs": {
+        "fr": ((r"\bhypo(?:glycemies?)?\b", r"\b(?:signes?|symptomes?|reconnaitre|reconnait|comment savoir)\b"),
+               "comment savoir reconnaitre signes signe symptomes symptome peut on diabete diabetique quand si fait fais premiers principaux"),
+        "en": ((r"\b(?:hypo(?:glycemia|glycaemia)?|low (?:blood )?(?:sugar|glucose))\b", r"\b(?:signs?|symptoms?|recogni[sz]e|feel like|how (?:do|can) (?:i|you) (?:know|tell))\b"),
+               "how can know tell recognize when if have has having early main common diabetes someone")},
+    "foot_care": {
+        "fr": ((r"\bpieds\b", r"\b(?:soigner|soins?|proteger|entretenir|surveiller|occuper)\b"),
+               "comment pourquoi prendre faire faut dois doit bien on ses m tous jours quand si diabete diabetique diabetiques type 1 2 conseils pour peut peux"),
+        "en": ((r"\bfeet\b|\bfoot care\b", r"\b(?:care|look after|protect)\b"),
+               "how should can take good if have when diabetes diabetic diabetics their type 1 2 tips people you")},
 })
+# "I have the signs of..." describes a current problem, not a general question.
+_FELT = re.compile(r"\b(?:j ai|il a|elle a|on a|i have|i ve|he has|she has) (?:\w+ ){0,2}(?:signes?|symptomes?|signs?|symptoms?)\b")
 # A known kidney disease needs its own follow-up, not general prevention.
 _KIDNEY_DISEASE = re.compile(r"\bj ai (?:une |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?kidney\b")
 # "I feel sick when my glucose rises" asks about the opposite cause.
@@ -232,6 +250,69 @@ ANSWERS = {
          "En cas d’hypoglycémie, suivez les consignes de votre équipe soignante.",
          "For a plan that suits you, ask your doctor or a dietitian, especially if you are pregnant or have kidney disease. "
          "If your blood glucose is low, follow your care team's instructions.", ())),
+    "ramadan": (
+        ("Cela dépend de votre risque. Si votre risque est élevé, il est recommandé de ne pas jeûner",
+         "It depends on your risk. If your risk is high, the advice is not to fast",
+         (("IDF_RAMADAN_2021", "These individuals are of high-very high risk of developing complications when fasting during Ramadan. We recommend that these individuals do not fast."),)),
+        ("Le guide marocain de 2013 déconseille le jeûne en cas de diabète de type 2, surtout avec certaines complications",
+         "The 2013 Moroccan guide advises against fasting with type 2 diabetes, especially with certain complications",
+         (("MSPS_RBP_DT2_2013", "Il est déconseillé au diabétique de type 2 de jeûner (Accord professionnel) et tout particulièrement ceux présentant l’un des critères suivants"),)),
+        ("Voyez votre médecin 6 à 8 semaines avant le ramadan. Il évalue votre risque et vos médicaments",
+         "See your doctor 6 to 8 weeks before Ramadan to assess your risk and your medicines",
+         (("IDF_RAMADAN_2021", "All people with diabetes should attend a pre-Ramadan assessment with their HCP 6–8 weeks before the start of Ramadan."),
+          ("IDF_RAMADAN_2021", "Factors that contribute to the risk include the type of diabetes, current diabetes medication"))),
+        ("Si vous jeûnez, arrêtez le jeûne si votre glycémie est sous 70 mg/dL (0,70 g/L) ou au-dessus de 300 mg/dL (3 g/L), en cas de signes "
+         "d’hypoglycémie ou d’hyperglycémie, de fièvre, de diarrhée, de vomissements ou d’épuisement",
+         "If you fast, break your fast if your blood glucose is below 70 mg/dL or above 300 mg/dL, or if you have symptoms of low or high blood glucose, "
+         "fever, diarrhea, vomiting or exhaustion",
+         (("IDF_RAMADAN_2021", "fasting should be interrupted in case of hypoglycaemia <70mg/dl, hyperglycaemia > 300mg/dl, or symptoms of hypo or hyperglycaemia "
+           "or during the presence of symptoms of acute illness such as fever, diarrhoea, vomiting, and/or exhaustion."),)),
+        ("Mesurer votre glycémie ou injecter de l’insuline n’annule pas le jeûne",
+         "Testing your blood glucose or injecting insulin does not invalidate the fast",
+         (("IDF_RAMADAN_2021", "insulin injection and/or blood glucose monitoring do not invalidate fasting during Ramadan."),)),
+        ("Ne changez pas vos médicaments ni leurs horaires sans votre médecin. Cette liste n’est pas complète.",
+         "Do not change your medicines or their timing without your doctor. This list is not complete.", ())),
+    "low_glucose_signs": (
+        ("Signes fréquents : tremblements, nervosité, sueurs, irritabilité, confusion, cœur qui bat vite, vertiges, faim, nausées, pâleur, somnolence, faiblesse, vue trouble",
+         "Common signs: shaking, nervousness, sweating, irritability, confusion, fast heartbeat, dizziness, hunger, nausea, pale skin, sleepiness, weakness, blurred vision",
+         (("ADA_HYPO_SYMPTOMS", "Feeling shaky\n\nBeing nervous or anxious\n\nSweating, chills, and clamminess\n\nIrritability or impatience\n\nConfusion\n\nFast heartbeat\n\n"
+           "Feeling lightheaded or dizzy\n\nHunger\n\nNausea\n\nColor draining from the skin (pallor)\n\nFeeling sleepy\n\nFeeling weak or having no energy\n\nBlurred/impaired vision"),)),
+        ("Les signes viennent souvent vite et changent d’une personne à l’autre",
+         "Signs often come on quickly and vary from person to person",
+         (("NIDDK_HYPO_EN", "Symptoms of low blood glucose tend to come on quickly and can vary from person to person."),)),
+        ("Pour en être sûr, mesurez votre glycémie. Elle est trop basse sous 70 mg/dL (0,70 g/L)",
+         "To be sure, check your blood glucose. It is too low below 70 mg/dL",
+         (("ADA_HYPO_SYMPTOMS", "The only sure way to know whether you are experiencing low blood glucose is to check your with a glucose meter or CGM."),
+          ("NIDDK_MANAGING", "the blood glucose level is too low when it is below 70 mg/dL."))),
+        ("Si vous avez ces signes et ne pouvez pas mesurer, traitez l’hypoglycémie sans attendre, comme votre équipe soignante vous l’a appris",
+         "If you have these signs and cannot check, treat the low right away, as your care team taught you",
+         (("ADA_HYPO_SYMPTOMS", "If you are experiencing symptoms and you are unable to check your blood glucose, treat the suspected hypoglycemia."),)),
+        ("Une convulsion ou une perte de connaissance est une urgence. Appelez les secours (141 ou 15 au Maroc). Ne donnez rien par la bouche à une personne inconsciente",
+         "A seizure or loss of consciousness is an emergency. Call emergency services (141 or 15 in Morocco). Give nothing by mouth to an unconscious person",
+         (("ADA_HYPO", "If someone is unconscious and glucagon is not available or someone does not know how to use it, call 911 immediately."),))),
+    "foot_care": (
+        ("Regardez vos pieds chaque jour, aussi entre les orteils. Cherchez une coupure, une plaie, une rougeur, un gonflement ou une ampoule",
+         "Look at your feet every day, also between your toes. Look for cuts, sores, redness, swelling or blisters",
+         (("NIDDK_FEET", "Checking your feet each day will help you spot problems early before they get worse."), ("NIDDK_FEET", "Also check between your toes."),
+          ("NIDDK_FEET", "cuts, sores, or red spots\n\nswelling or fluid-filled blisters"))),
+        ("Lavez-les au savon, à l’eau tiède et non chaude",
+         "Wash them with soap in warm, not hot, water",
+         (("NIDDK_FEET", "Wash your feet with soap in warm, not hot, water."),)),
+        ("Ne marchez pas pieds nus, même à la maison. Vérifiez l’intérieur de vos chaussures avant de les mettre",
+         "Do not walk barefoot, even at home. Check the inside of your shoes before putting them on",
+         (("NIDDK_FEET", "Do not walk barefoot or in just socks – even when you are indoors."), ("NIDDK_FEET", "Check the inside of your shoes before putting them on"))),
+        ("Éloignez vos pieds des radiateurs et des feux : vous pouvez vous brûler sans le sentir",
+         "Keep your feet away from heaters and fires: you could burn them without feeling it",
+         (("NIDDK_FEET", "Keep your feet away from heaters and open fires."), ("NIDDK_FEET", "you may burn your feet and not know you did"))),
+        ("Faites regarder vos pieds à chaque visite médicale, avec un examen complet au moins une fois par an",
+         "Have your feet checked at every medical visit, with a thorough exam at least once a year",
+         (("NIDDK_FEET", "Ask your health care team to check your feet at each visit."), ("NIDDK_FEET", "At least once a year, get a thorough foot exam"))),
+        ("Contactez un soignant tout de suite si une plaie ne commence pas à guérir après quelques jours, si la peau devient rouge, chaude ou douloureuse, "
+         "ou si une infection devient noire et sent mauvais",
+         "Contact a health professional right away if a wound does not start to heal after a few days, if the skin becomes red, warm or painful, "
+         "or if an infection turns black and smells",
+         (("NIDDK_FEET", "a cut, blister, or bruise on your foot that does not start to heal after a few days"), ("NIDDK_FEET", "skin on your foot that becomes red, warm, or painful"),
+          ("NIDDK_FEET", "a foot infection that becomes black and smelly")))),
 }
 
 
@@ -244,7 +325,7 @@ def _text(question):
 
 def topic(question, lang):
     q = _text(question)
-    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q):
+    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q) or _FELT.search(q):
         return None
     for key, forms in _QUESTIONS.items():
         ideas, extra = forms.get(lang, ((r"(?!)",), ""))

@@ -9,9 +9,9 @@ DiaGuide répond à des questions générales sur le diabète, en français ou e
 ## Ce que fait DiaGuide
 
 - **Réponses avec sources.** Chaque réponse documentaire renvoie aux passages utilisés. Si l’information manque, DiaGuide répond « Je ne sais pas ».
-- **Alertes d’urgence.** Certains signes et certaines valeurs de glycémie affichent une alerte avant toute réponse.
+- **Alertes d’urgence.** Certains signes et certaines valeurs de glycémie affichent une alerte avant toute réponse. Des règles fixes agissent d’abord, puis le modèle d’IA relit le message.
 - **Refus.** DiaGuide ne donne ni diagnostic, ni dose, ni changement de traitement.
-- **Réponses fixes.** Dix questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
+- **Réponses fixes.** Treize questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
 - **Voix.** La dictée et la lecture audio fonctionnent localement.
 - **Espace médical.** Une interface séparée sert à relire les contenus et à consigner les avis.
 
@@ -54,7 +54,7 @@ Les contrôles automatiques réussissent et leurs résultats figurent dans le [r
 - Essais avec de vraies voix et installation sur un poste vierge.
 - Évaluation complète sur 100 questions, après les corrections du médecin.
 
-**Limite connue.** Des vomissements sous gliflozine sans glycémie élevée ne déclenchent pas d’alerte. La question est posée au médecin.
+**Limites connues.** Les règles d’alerte n’ont pas été validées par un médecin et ne couvrent pas toutes les urgences. Les documents ne disent pas comment conserver l’insuline ni comment voyager avec : DiaGuide répond « Je ne sais pas » à ces questions.
 
 ## Structure du projet
 

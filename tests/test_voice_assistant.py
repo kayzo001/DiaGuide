@@ -3,7 +3,7 @@ import unittest
 import wave
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from diaguide import api, emergency, voice
+from diaguide import api, config, emergency, voice
 
 
 def audio(seconds):
@@ -67,6 +67,7 @@ class VoiceAssistant(unittest.TestCase):
         self.assertIn("hémoglobine glyquée",voice.speakable("HbA1c [3]"))
         self.assertNotIn("https",voice.speakable("Texte [1, 2]. https://example.org"))
 
+    @unittest.skipUnless((config.PIPER_VOICES_DIR / f"{config.PIPER_VOICE['fr']}.onnx").is_file(),"voice files are downloaded separately")
     def test_speaking_rate(self):
         durations=[]
         for rate in (.8,1.15):

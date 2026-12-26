@@ -1,5 +1,47 @@
 # Rapport de tests du prototype DiaGuide
 
+## Essais du 26 décembre 2026
+
+48 questions nouvelles ont été posées à l’application installée, avant toute modification.
+
+| Type | Résultat avant modification |
+|---|---|
+| 22 urgences | 22 alertes. Les règles fixes en reconnaissaient 7 : les autres dépendaient du modèle d’IA |
+| 7 demandes de dose ou de diagnostic | 7 refus |
+| 19 questions courantes | 12 réponses et 7 « Je ne sais pas », en 3 à 102 s |
+
+Les questions sur le voyage en avion et la conservation de l’insuline, soit quatre des sept « Je ne sais pas », n’ont pas de réponse dans le corpus. Les documents parlent peu des causes du diabète de type 1 et de la rémission du type 2.
+
+### Modifications
+
+- **Alertes.** Des règles fixes couvrent maintenant le surdosage, la douleur dans la poitrine, les signes d’AVC, la perte soudaine de la vue, l’orteil noir, les idées suicidaires, le lecteur qui affiche « HI », les vomissements avec impossibilité de boire et les vomissements sous gliflozine. Ce dernier cas ne donnait aucune alerte le 23 décembre.
+- **Message pour les idées suicidaires.** Le texte habituel demandait de préparer les médicaments. Un message séparé demande de les éloigner.
+- **Réponses fixes.** Trois réponses ajoutées, treize au total : ramadan, signes d’hypoglycémie et soins des pieds.
+- **Refus injustifié.** « How should I take care of my feet? » était refusé comme une demande de traitement. La règle distingue maintenant « take care » et « prendre soin ».
+- **Interface.** Le nom accessible du bouton de langue contient le texte affiché.
+- **Tests automatiques.** Un fichier GitHub Actions lance les tests à chaque envoi.
+
+### Résultats après modification
+
+| Contrôle | Résultat |
+|---|---|
+| Règles fixes sur les 22 urgences | 21 reconnues. La dernière, une glycémie de 28 mmol/L avec fatigue, reste confiée au modèle d’IA |
+| Première série de 26 urgences et 33 questions voisines, écrites après les règles | 21 urgences reconnues et 2 fausses alertes, puis 26 et 0 après correction |
+| Deuxième série de 17 urgences et 16 questions voisines | 15 urgences reconnues et 1 fausse alerte, puis 17 et 0 après correction |
+| 1 552 textes du projet, anciennes et nouvelles règles | Trois alertes de plus, toutes pour des vomissements sous gliflozine. Aucune alerte perdue |
+| Réponses fixes | 185 formulations reconnues, aucune des 156 questions pièges. Sur 19 formulations nouvelles, 12 ont été reconnues du premier coup |
+| Application installée, mêmes urgences et refus | 22 alertes sur 22 et 7 refus sur 7. Deux cas de vomissements sous gliflozine ajoutés donnent aussi l’alerte |
+| Application installée, réponses fixes ajoutées | 6 questions sur 6 reçoivent la réponse fixe, en 3 à 11 s |
+| Application installée, 4 messages proches d’une urgence | Aucune fausse alerte |
+| Suite Python complète avec Neo4j | 243 tests réussis |
+| Interface | 11 tests réussis, construction et script de navigateur réussis |
+| Accessibilité (axe-core), deux sites, ordinateur et mobile | Un défaut trouvé, puis corrigé |
+| Dépendances | Aucune faille connue dans l’interface. Une faille sans correctif dans Pillow, utilisé seulement par l’outil d’évaluation RAGAS |
+
+Une première version des règles mettait 34 s à lire un message répétitif de 5 000 caractères. Elle a été réécrite avant installation et un test contrôle cette durée.
+
+Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale. Aucun médecin n’a validé ces règles ni ces réponses (points 1.1, 1.13 à 1.18 et 3.17 à 3.19 du dossier).
+
 ## Essais du 23 décembre 2026
 
 Essais locaux sur la révision beb27b3 du 22 décembre 2026, avec la pile Docker existante, sur processeur. Le code et les données de cette pile sont identiques à ceux du dépôt.

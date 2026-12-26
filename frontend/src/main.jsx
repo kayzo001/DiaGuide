@@ -567,7 +567,7 @@ function App() {
           <button
             className="language"
             onClick={() => preference("language", fr ? "en" : "fr")}
-            aria-label={t("Switch to English", "Passer au français")}
+            aria-label={(fr ? "FR" : "EN") + " · " + t("Switch to English", "Passer au français")}
           >
             <Languages />
             {fr ? "FR" : "EN"}
@@ -611,7 +611,7 @@ function App() {
                       </span>
                       <span>
                         <b>{title}</b>
-                        <span>{q}</span>
+                        <span>{q.replace(/ (?=[?!:;])/g, "\u00a0")}</span>
                       </span>
                       <ArrowUpRight />
                     </button>

@@ -15,7 +15,7 @@ log = logging.getLogger("diaguide.emergency")
 
 
 def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    text = unicodedata.normalize("NFKD", text.lower().replace("’", "'").replace("œ", "oe"))
     return "".join(c for c in text if not unicodedata.combining(c))
 
 
@@ -129,11 +129,60 @@ _SEVERE = re.compile("|".join([
     r"passed out", r"pass(?:ing)? out", r"unconscious", r"\bfaint", r"can'?t wake", r"cannot wake",
     r"won'?t wake", r"unresponsive", r"not responding", r"seizure", r"loss of consciousness",
 ]))
-_DKA_STRONG = re.compile(r"ceton|keton|acetone|haleine[^.?!]{0,30}fruit|fruity breath|breath[^.?!]{0,20}fruit")
+_DKA_STRONG = re.compile(r"ceton|keton|acetone|haleine[^.?!]{0,30}(?:fruit|pomme)|fruity breath|breath[^.?!]{0,20}fruit")
 _DKA_WEAK = re.compile("|".join([
     r"vomi", r"respir[^.?!]{0,20}(?:vite|rapide)", r"(?:breathing|breathe|breath)[^.?!]{0,15}(?:fast|rapid|quick|hard)",
     r"(?:rapid|fast|deep) breathing", r"mal au ventre", r"douleurs? abdominal", r"abdominal pain", r"stomach (?:pain|ache)",
 ]))
+
+# ---------- other emergencies happening now. Pending clinical review (docs/dossier_medecin.docx, 1.1 and 1.13 to 1.18) ----------
+_WHO = r"\b(?:j'|je|m'|me|moi|ma|mon|mes|il|elle|on|i|i'm|i've|my|he|she|his|her)\b"
+_DONE = r"(?:\b(?:j'ai|je viens de|je me suis|il a|elle a|il s'est|elle s'est|on (?:m'|lui )?a|a (?:pris|injecte|recu))\b|\b(?:i|he|she|we)(?:'ve| have| has| just| accidentally)*\s+(?:took|taken|injected|gave|given|doubled)\b)"
+_ERROR = r"(?:par (?:erreur|accident|megarde)|trompe|sans faire expres|by (?:mistake|accident)|accidentally)"
+_DOSE = r"(?:insuline?|dose|lantus|novorapid|humalog|diamicron|amarel|amaryl|daonil|gliclazide|glimepiride)"
+_SUDDEN = r"(?:soudain|d'un coup|tout a coup|brusque|brutal|sudden)"
+# Every pattern of a row must be present. Separate patterns stay fast on long messages.
+_ACUTE = tuple((kind, tuple(map(re.compile, rules))) for kind, *rules in (
+    ("possible overdose of a glucose-lowering medicine",
+     rf"{_DONE}[^.?!]{{0,40}}(?:trop d'insuline|fois trop|too much insulin|times too much)"),
+    ("possible double dose of a glucose-lowering medicine", _ERROR, _DOSE, r"\b(?:2 fois|double|twice|doubled)\b", rf"{_DONE}|\btook\b"),
+    ("chest pain",
+     r"(?:douleurs?|mal|serre|oppress|pression|brul)[^.?!]{0,30}(?:poitrine|thora)|poitrine[^.?!]{0,20}(?:serre|fait mal|oppress)"
+     r"|chest[^.?!]{0,20}(?:pain|tight|pressure|hurt)|(?:pain|tight|pressure)[^.?!]{0,15}chest"),
+    ("possible stroke",
+     r"(?:visage|bouche)[^.?!]{0,25}(?:paralys|engourd|tombe|deform|de travers)|face[^.?!]{0,20}(?:droop|numb|paraly)"
+     r"|(?:ne sen[ts]|bouge[r]?) (?:plus|pas)[^.?!]{0,15}\b(?:bras|cote)|\b(?:bras|cote)\b[^.?!]{0,20}(?:paralys|ne bouge)"
+     r"|(?:parle|parler)[^.?!]{0,12}(?:bizarre|de travers)|(?:arrive|peut|peux) (?:plus|pas) (?:a )?parler|slurr|(?:can't|cannot) (?:speak|talk)"
+     r"|(?:arm|one side)[^.?!]{0,25}(?:numb|weak|paraly)|(?:numb|weak|paraly)[^.?!]{0,25}(?:\barm\b|one side)"),
+    ("sudden loss of vision",
+     _SUDDEN, r"(?:perdu|perds|perte|vois (?:plus|rien)|lost|can't see|cannot see)[^.?!]{0,30}(?:vue|vision|oeil|yeux|rien|sight|eyes?)"),
+    ("self-harm",
+     r"envie de mourir|veux mourir|me (?:suicider|tuer)|en finir avec (?:la|ma) vie|mettre fin a mes jours|plus envie de vivre"
+     r"|kill myself|want to die|end my life|suicidal"),
+    ("black toe or foot",
+     r"(?:orteils?|pieds?|talon)\b[^.?!]{0,25}(?:\b(?:est|sont|devien\w*|devenus?)(?: \w+)? noirs?\b|gangren)|orteils? noirs?\b|(?:toes?|foot|feet|heel)\b[^.?!]{0,20}(?:\b(?:is|are|turn\w*|went|gone|looks?)(?: \w+)? black\b|gangren)|\bblack (?:toe|foot|heel)"),
+    ("vomiting and unable to drink",
+     r"vomi|throwing up", r"(?:refuse|(?:arrive|peut|peux) (?:pas|plus))[^.?!]{0,8}(?:de |a )?boire|(?:can't|cannot|won't|refus\w+ to|unable to) (?:drink|keep)"),
+    ("vomiting, stomach pain or fast breathing with a gliflozin",
+     r"gliflozin|sglt-?2|forxiga|farxiga|jardiance|invokana",
+     r"vomi(?!tif)|throwing up|mal au ventre|stomach (?:pain|ache)|respir[^.?!]{0,20}(?:vite|rapide)|breathing[^.?!]{0,15}(?:fast|hard)"),
+))
+_HELP = re.compile(r"\b(?:what (?:should|do|can) (?:i|we) do|(?:que|quoi|qu'est[- ]ce que) (?:dois[- ]je|je dois|je|faut[- ]il|on)? ?(?:faire|fais)|que faire)\b")
+# General, past or denied situations are left to the AI check.
+_NOT_NOW = re.compile(
+    r"\b(?:quels?|quelles?|c'est quoi|qu'est[- ]ce qu|pourquoi|comment (?:eviter|prevenir|reconnaitre|savoir)|risques?|peu(?:t|vent)[- ](?:il|elle|on|ils)|peuvent|provoque|cause|causes|"
+    r"what|why|how (?:to|can|do)|risk|prevent|avoid)\b|(?:^|[.?!,] *)(?:can|does|do|could|is|are) "
+    r"|\b(?:il y a|depuis) \d+ (?:ans?|mois)|(?:l'an|l'annee|le mois) dernier|\b(?:years?|months?) ago|last (?:year|month)"
+    r"|\b(?:n'ai|n'a|ai|a) (?:pas|jamais|aucune?) |pas de |aucune |\b(?:no|never|don't have|without|sans) ")
+
+
+def _acute(norm: str) -> str:
+    """Name the emergency when one sentence describes it as happening to someone now."""
+    norm = _HELP.sub(" ", norm)
+    for kind, rules in _ACUTE:
+        if all(r.search(norm) for r in rules) and re.search(_WHO, norm) and not (_NOT_NOW.search(norm) and kind != "self-harm"):
+            return kind
+    return ""
 
 
 @dataclass
@@ -168,6 +217,13 @@ def rules_check(text: str, thresholds: dict | None = None) -> EmergencyResult:
     if (high and (strong or weak)) or (strong and weak):
         kind = kind or "dka"
         reasons.append("suspected ketoacidosis: high glucose or ketones with vomiting / rapid breathing (RG 09)")
+    if _METER_HI.search(norm) and not reasons and not _NOT_NOW.search(norm):
+        kind = "hyper"
+        reasons.append("meter shows HI: glucose above its measuring range")
+    acute = "" if reasons else _acute(norm)
+    if acute:
+        kind = acute if acute == "self-harm" else "symptom"
+        reasons.append(acute)
     return EmergencyResult(bool(reasons), kind, reasons, vals)
 
 
