@@ -16,6 +16,7 @@ import numpy as np
 from langgraph.graph import END, StateGraph
 
 from . import references, config, graph, llm, factsheet, evidence, conversation, comparison, conflicts
+from . import prepared as fixed_answers
 from .emergency import ALERT, detect, normalize, rules_check
 from .retrieval import retrieve
 from . import dialogue, progress, language, learning, combined, interaction
@@ -650,7 +651,12 @@ def n_classify(s: State):
         em = {"is_emergency": True, "kind": "llm", "reasons": ["llm: classified as emergency"], "glucose_mgdl": em["glucose_mgdl"]}
         log.warning("EMERGENCY_TRIGGER kind=llm")
     cat = c["categorie"]
-    cat = rule_classify(raw) or rule_classify(variant) or cat
+    # The model cannot refuse a strict fixed-answer match. Only luggage questions pass the dose rules: "take" means "carry" there.
+    fixed = fixed_answers.topic(raw, s.get("lang", "fr"))
+    if fixed != "insulin_travel":
+        cat = rule_classify(raw) or rule_classify(variant) or ("information" if fixed else cat)
+    else:
+        cat = "information"
     if s.get("resolved") == "" and cat in ("information","hors_sujet"):
         cat="clarify"
     return {"emergency": em, "categorie": cat}

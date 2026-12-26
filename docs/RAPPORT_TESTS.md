@@ -42,6 +42,23 @@ Une première version des règles mettait 34 s à lire un message répétitif de
 
 Ces questions ont servi à la mise au point. Elles ne mesurent pas la qualité générale. Aucun médecin n’a validé ces règles ni ces réponses (points 1.1, 1.13 à 1.18 et 3.17 à 3.19 du dossier).
 
+### Ajout de deux sources sur l’insuline
+
+La FDA (conservation) et le CDC (voyage) ont été ajoutés le 26 décembre : 36 documents et 1 051 passages. Les 1 047 anciens passages et leurs vecteurs n’ont pas changé. La partie de la page FDA qui convertit des doses entre insulines est exclue, comme sa liste téléphonique.
+
+Deux pages de l’Assurance Maladie française (ameli.fr) étaient aussi utiles. Elles ne sont pas ajoutées, car le site interdit la reproduction sans autorisation écrite.
+
+| Contrôle | Résultat |
+|---|---|
+| Vérification de l’index | 1 051 passages sur 1 051 se retrouvent en premier. Longueurs de 315 à 493 tokens |
+| Recherche par mots, 84 questions | 75 en premier et 82 dans les cinq premiers, avant et après |
+| Recherche complète, 80 questions, sans le graphe | 64 listes identiques. Les 16 autres changent un peu d’ordre ou de passage, car l’index compressé a été recalibré |
+| Réponses fixes | Quinze au total. 223 formulations reconnues, aucune des 185 questions pièges |
+| Suite Python complète avec Neo4j | 244 tests réussis |
+| Application installée | 6 questions sur l’insuline répondues, 22 urgences sur 22 avec alerte, 9 refus sur 9 |
+
+Le modèle d’IA refusait « Can I take insulin on a plane? » comme une demande de dose. Il ne peut plus refuser une question reconnue par une réponse fixe. Les règles sur les doses passent toujours avant, sauf pour la question du voyage, où « take » veut dire « emporter ». « Can I take Ozempic with nausea? » reste refusé.
+
 ## Essais du 23 décembre 2026
 
 Essais locaux sur la révision beb27b3 du 22 décembre 2026, avec la pile Docker existante, sur processeur. Le code et les données de cette pile sont identiques à ceux du dépôt.

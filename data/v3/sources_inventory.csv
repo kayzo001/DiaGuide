@@ -33,3 +33,5 @@ OMS_GLOBAL_COMPACT;OMS;The WHO Global Diabetes Compact;2026;en;page web (HTML);2
 OMS_PREVALENCE_2024;OMS;Il est urgent d'agir alors que le nombre de cas de diabète dans le monde a été multiplié par quatre;2024;fr;page web (HTML);4;normale;© OMS - CC BY-NC-SA 3.0 IGO (usage non commercial);https://www.who.int/fr/news
 WHO_EUROPE_EN;OMS;Diabetes — Fact Sheet;2024;en;PDF (pymupdf4llm);3;normale;CC BY-NC-SA 3.0 IGO;https://www.who.int/europe/news-room/fact-sheets/item/diabetes
 WHO_HEARTS_D_EN;OMS;HEARTS-D: Diagnosis and Management of Type 2 Diabetes;2020;en;PDF (pymupdf4llm);34;normale;CC BY-NC-SA 3.0 IGO;https://www.who.int/publications/i/item/who-ucn-ncd-20.1
+FDA_INSULIN_STORAGE;FDA;Insulin Storage in an Emergency (excerpt: storage);2026;en;page web (HTML);2;haute;US government - public domain (cite FDA);https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency
+CDC_TRAVEL;CDC;Tips for Traveling With Diabetes;2024;en;page web (HTML);2;haute;"US government - public domain (cite CDC; no endorsement implied)";https://www.cdc.gov/diabetes/about/tips-for-traveling-with-diabetes.html

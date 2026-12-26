@@ -124,7 +124,7 @@ class GuidelineTests(unittest.TestCase):
 @unittest.skipUnless(os.getenv("DG_TEST_GRAPH")=="temporary","isolated graph only")
 class TestRelease(unittest.TestCase):
     def test_lifecycle(self):
-        self.assertEqual(len([r for r in references.register() if r["active"]]),34)
+        self.assertEqual(len([r for r in references.register() if r["active"]]),36)
         key=next(r["id"] for r in medical.queue() if r["category"]=="Correction"
                  and r["available"] and r["state"]=="En attente" and r["id"]!="DG-0442")
         case=medical.detail(key)

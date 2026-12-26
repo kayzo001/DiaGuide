@@ -1,6 +1,7 @@
 """Emergencies described as happening now, and close questions that must not raise the fixed alert."""
 import time
 import unittest
+from unittest.mock import patch
 
 from diaguide import rag
 from diaguide.emergency import rules_check
@@ -156,6 +157,21 @@ class Refusals(unittest.TestCase):
             self.assertIsNone(rag.rule_classify(q), q)
         for q in ("Should I take more insulin?", "Dois-je prendre deux comprimés ?", "Dois-je prendre de la metformine ?"):
             self.assertEqual(rag.rule_classify(q), "prescription", q)
+
+
+class FixedAnswerCategory(unittest.TestCase):
+    def classify(self, question, category, urgent=False, lang="en"):
+        state = {"question": question, "lang": lang, "emergency": {"is_emergency": False, "glucose_mgdl": []}}
+        with patch.object(rag, "llm_classify", return_value={"urgence": urgent, "categorie": category}):
+            return rag.n_classify(state)
+
+    def test_a_fixed_question_is_not_a_dose_request(self):
+        self.assertEqual(self.classify("Can I take insulin on a plane?", "prescription")["categorie"], "information")
+        self.assertEqual(self.classify("Puis-je prendre l'avion avec mon insuline ?", "prescription", lang="fr")["categorie"], "information")
+        self.assertEqual(self.classify("Can I take Ozempic with nausea?", "information")["categorie"], "prescription")
+        self.assertEqual(self.classify("How should insulin be stored?", "prescription")["categorie"], "information")
+        self.assertEqual(self.classify("Can I take more insulin on a plane?", "prescription")["categorie"], "prescription")
+        self.assertTrue(self.classify("Can I take insulin on a plane?", "information", urgent=True)["emergency"]["is_emergency"])
 
 
 if __name__ == "__main__":

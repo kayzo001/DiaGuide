@@ -1,6 +1,6 @@
 # DiaGuide
 
-DiaGuide répond à des questions générales sur le diabète, en français ou en anglais, par écrit ou à la voix. Les réponses s’appuient sur 34 documents d’organismes de santé et affichent leurs sources. Tout fonctionne sur votre ordinateur, sans envoyer vos questions à un service externe.
+DiaGuide répond à des questions générales sur le diabète, en français ou en anglais, par écrit ou à la voix. Les réponses s’appuient sur 36 documents d’organismes de santé et affichent leurs sources. Tout fonctionne sur votre ordinateur, sans envoyer vos questions à un service externe.
 
 > **Prototype universitaire en attente de validation médicale.** Utilisez des scénarios fictifs. DiaGuide ne remplace pas un médecin. Ne vous servez pas des réponses pour établir un diagnostic, modifier un traitement ou gérer une urgence. L’absence d’alerte ne permet pas d’écarter une urgence.
 
@@ -11,7 +11,7 @@ DiaGuide répond à des questions générales sur le diabète, en français ou e
 - **Réponses avec sources.** Chaque réponse documentaire renvoie aux passages utilisés. Si l’information manque, DiaGuide répond « Je ne sais pas ».
 - **Alertes d’urgence.** Certains signes et certaines valeurs de glycémie affichent une alerte avant toute réponse. Des règles fixes agissent d’abord, puis le modèle d’IA relit le message.
 - **Refus.** DiaGuide ne donne ni diagnostic, ni dose, ni changement de traitement.
-- **Réponses fixes.** Treize questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
+- **Réponses fixes.** Quinze questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
 - **Voix.** La dictée et la lecture audio fonctionnent localement.
 - **Espace médical.** Une interface séparée sert à relire les contenus et à consigner les avis.
 
@@ -54,7 +54,7 @@ Les contrôles automatiques réussissent et leurs résultats figurent dans le [r
 - Essais avec de vraies voix et installation sur un poste vierge.
 - Évaluation complète sur 100 questions, après les corrections du médecin.
 
-**Limites connues.** Les règles d’alerte n’ont pas été validées par un médecin et ne couvrent pas toutes les urgences. Les documents ne disent pas comment conserver l’insuline ni comment voyager avec : DiaGuide répond « Je ne sais pas » à ces questions.
+**Limites connues.** Les règles d’alerte n’ont pas été validées par un médecin et ne couvrent pas toutes les urgences. Les conseils sur la conservation de l’insuline et l’avion viennent de sources américaines : la notice du produit et la compagnie aérienne restent la référence.
 
 ## Structure du projet
 
@@ -62,7 +62,7 @@ Les contrôles automatiques réussissent et leurs résultats figurent dans le [r
 |---|---|
 | `frontend/` | Discussion et espace médical (React) |
 | `diaguide/` | API, recherche, sécurité, voix et administration (Python, FastAPI) |
-| `data/v3/` | 34 documents découpés en 1 047 passages, inventaire, relations et revue |
+| `data/v3/` | 36 documents découpés en 1 051 passages, inventaire, relations et revue |
 | `index-v3/`, `cypher/` | Index de recherche TurboVec, schéma Neo4j et règles initiales |
 | `tests/`, `testset/`, `eval/` | Tests automatisés, jeux de questions et évaluation |
 | `scripts/`, `requirements/` | Outils de préparation et dépendances |
@@ -81,5 +81,7 @@ Les dossiers `voices/` et `results/` sont créés localement et ne sont pas publ
 **Suivre le projet** : [rapport de tests](docs/RAPPORT_TESTS.md) · [assurance qualité](docs/PAQ.md) · [révision du plan](docs/PLAN_1_2.md) · [suivi des lots](docs/suivi.csv) · [cahier des charges](docs/Cahier_des_charges_DiaGuide.docx) · [plan de développement](docs/DiaGuide_Plan_de_developpement.docx)
 
 ## Sources et conditions d’utilisation
+
+Les textes du CDC et de la FDA sont gratuits sur leurs sites. Leur utilisation ne signifie pas que ces organismes ou le gouvernement américain soutiennent DiaGuide.
 
 Les documents ont des conditions de réutilisation différentes, et certaines autorisations restent à obtenir. Consultez [l’inventaire des sources](data/v3/sources_inventory.csv) et la [revue des droits](docs/sources_revue.csv) avant toute redistribution.

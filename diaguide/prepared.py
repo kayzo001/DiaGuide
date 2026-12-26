@@ -1,4 +1,4 @@
-"""Prepared answers to thirteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to fifteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -97,7 +97,24 @@ _QUESTIONS.update({
         "en": ((r"\bfeet\b|\bfoot care\b", r"\b(?:care|look after|protect)\b"),
                "how should can take good if have when diabetes diabetic diabetics their type 1 2 tips people you")},
 })
+_QUESTIONS.update({
+    "insulin_storage": {
+        "fr": ((r"\b(?:insulines?|stylos?)\b", r"\b(?:conserv\w*|stock\w*|garder|garde|ranger|frigo|refrigerateur|gele|congelee?)\b"),
+               "comment ou peut on dois doit faut il elle se bien rester utiliser ete gele congelee mettre laisser temps combien hors dehors maison apres ouverture ouverte ouvert "
+               "entame entamee temperature ambiante quelle conditions stylos stylo flacon flacons cartouches chaud ete chaleur pour peux puis"),
+        "en": ((r"\binsulin\b", r"\b(?:stor(?:e|ed|age|ing)|fridge|refrigerat\w*)\b|\b(?:where|how)\b(?=.*\b(?:keep|kept)\b)|\b(?:frozen|froze)\b"),
+               "how should where can long be you it right keep kept use used has been was froze frozen in out at room temperature home open opened unopened pen pens vial vials need needs to have hot weather summer when once")},
+    "insulin_travel": {
+        "fr": ((r"\b(?:insuline|stylos?)\b", r"\b(?:avion|voyag\w*|soute|cabine|bagages?)\b"),
+               "comment ou peut on puis peux dois doit faut il elle avec dans son pars prendre transporter emporter emmener mettre partir en voyage voyager avion soute cabine bagage bagages "
+               "main sac valise diabete diabetique diabetiques quand si pour stylos stylo droit"),
+        "en": ((r"\binsulin\b", r"\b(?:fly|flying|plane|airplane|flight|travel\w*|luggage|baggage|carry on|checked)\b"),
+               "how can should you it ok bring take carry put pack on onto in a plane airplane flight fly flying travel traveling travelling luggage baggage bag hand carry checked "
+               "diabetes diabetic diabetics if when through airport security where")},
+})
 # "I have the signs of..." describes a current problem, not a general question.
+# "When should I take my insulin on a flight?" asks about treatment times, not about luggage.
+_TAKING = re.compile(r"\bprendre (?:(?:mon|son|l|de l) )?insuline\b|\b(?:should|when)\b.*\btake (?:my |your |the )?insulin\b")
 _FELT = re.compile(r"\b(?:j ai|il a|elle a|on a|i have|i ve|he has|she has) (?:\w+ ){0,2}(?:signes?|symptomes?|signs?|symptoms?)\b")
 # A known kidney disease needs its own follow-up, not general prevention.
 _KIDNEY_DISEASE = re.compile(r"\bj ai (?:une |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?kidney\b")
@@ -313,6 +330,44 @@ ANSWERS = {
          "or if an infection turns black and smells",
          (("NIDDK_FEET", "a cut, blister, or bruise on your foot that does not start to heal after a few days"), ("NIDDK_FEET", "skin on your foot that becomes red, warm, or painful"),
           ("NIDDK_FEET", "a foot infection that becomes black and smelly")))),
+    "insulin_storage": (
+        ("Avant ouverture, gardez l’insuline au réfrigérateur, entre 2 et 8 °C. Elle reste efficace jusqu’à la date de péremption",
+         "Before opening, keep insulin in the refrigerator, at 2 to 8 °C (36 to 46 °F). It stays effective until the expiry date",
+         (("FDA_INSULIN_STORAGE", "it is recommended that insulin be stored in a refrigerator at approximately 36°F to 46°F. Unopened and stored in this manner, "
+           "these products maintain effectiveness until the expiration date on the package."),)),
+        ("En flacon ou en cartouche, ouverte ou non, elle peut en général rester hors du réfrigérateur entre 15 et 30 °C, pendant 28 jours au maximum",
+         "In a vial or cartridge, opened or not, it can generally stay out of the refrigerator at 15 to 30 °C (59 to 86 °F) for up to 28 days",
+         (("FDA_INSULIN_STORAGE", "Insulin products contained in vials or cartridges supplied by the manufacturers (opened or unopened) may be left unrefrigerated "
+           "at a temperature between 59°F and 86°F for up to 28 days and continue to work."),)),
+        ("Ne la congelez pas. N’utilisez jamais une insuline qui a gelé",
+         "Do not freeze it. Never use insulin that has been frozen",
+         (("FDA_INSULIN_STORAGE", "Do not use insulin that has been frozen."),)),
+        ("Protégez-la de la chaleur et du soleil. Ne la laissez pas dans une voiture chaude ni posée directement sur de la glace",
+         "Keep it away from heat and sunlight. Do not leave it in a hot car or directly on ice",
+         (("FDA_INSULIN_STORAGE", "Keep insulin away from direct heat and out of direct sunlight."),
+          ("CDC_TRAVEL", "Avoid storing your insulin or other medicines in a hot car, in direct sunlight, or directly on ice."))),
+        ("La durée et la température changent selon le produit, surtout pour les stylos. Suivez la notice de votre insuline. En cas de doute, demandez à votre pharmacien avant de l’utiliser.",
+         "Times and temperatures vary by product, especially for pens. Follow the leaflet of your insulin. If in doubt, ask your pharmacist before using it.", ())),
+    "insulin_travel": (
+        ("Gardez votre insuline dans votre bagage à main, pas en soute : il peut y faire trop froid",
+         "Keep your insulin in your carry-on bag, not in a checked bag: it could get too cold there",
+         (("CDC_TRAVEL", "like in your carry-on bag if you are flying."), ("CDC_TRAVEL", "If you're flying, don't keep insulin in a checked bag—it could also get too cold there."))),
+        ("Emportez deux fois plus de médicaments que prévu",
+         "Pack twice as much medicine as you think you will need",
+         (("CDC_TRAVEL", "Pack twice as much medicine as you think you'll need."),)),
+        ("Protégez l’insuline du chaud et du froid, par exemple dans une pochette isotherme avec un gel réfrigérant, sans contact direct avec de la glace",
+         "Protect insulin from heat and cold, for example in a cooler with a gel pack, not directly on ice",
+         (("CDC_TRAVEL", "Keep your medicines and testing supplies in a cooler with a gel pack."), ("CDC_TRAVEL", "directly on ice."))),
+        ("Aux États-Unis, les personnes diabétiques peuvent passer le contrôle avec plus de 100 ml de liquides. Les règles peuvent changer ailleurs : demandez à votre compagnie aérienne",
+         "In the United States, people with diabetes can take more than 100 ml of liquids through security. Rules may differ elsewhere: ask your airline",
+         (("CDC_TRAVEL", "people with diabetes can bring over 3.4 ounces of liquids through security in their carry-ons."),)),
+        ("Les rayons X peuvent abîmer une pompe à insuline ou un capteur de glycémie. Demandez un contrôle à la main",
+         "X-ray machines could damage an insulin pump or glucose sensor. Ask for a hand inspection",
+         (("CDC_TRAVEL", "insulin pumps or continuous glucose monitors (CGMs) could be damaged by X-ray machines. Instead of disconnecting your devices, you can ask for a hand inspection."),)),
+        ("Avant de partir, demandez à votre médecin comment adapter votre traitement au décalage horaire. Ne changez pas vos doses seul",
+         "Before you leave, ask your doctor how to adapt your treatment to the time difference. Do not change your doses on your own",
+         (("CDC_TRAVEL", "Find out how to adjust your medicines for different time zones and eating schedules, or how to get refills if needed."),)),
+        ("Gardez une ordonnance à votre nom avec vous.", "Carry a prescription in your name.", ())),
 }
 
 
@@ -325,7 +380,7 @@ def _text(question):
 
 def topic(question, lang):
     q = _text(question)
-    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q) or _FELT.search(q):
+    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q) or _FELT.search(q) or _TAKING.search(q):
         return None
     for key, forms in _QUESTIONS.items():
         ideas, extra = forms.get(lang, ((r"(?!)",), ""))
