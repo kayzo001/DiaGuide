@@ -72,6 +72,17 @@ Le modèle d’IA refusait « Can I take insulin on a plane? » comme une demand
 
 Ces textes attendent l’avis du médecin (points 2.7 à 2.10).
 
+### Vérification du dossier médecin par les sources
+
+L’équipe a comparé le dossier aux sources. Ce n’est pas une validation médicale. Les constats sont dans [VERIFICATION_SOURCES.md](VERIFICATION_SOURCES.md).
+
+| Contrôle | Résultat |
+|---|---|
+| Alerte dès 600 mg/dL, difficulté à respirer, conseil de sucre sous 70 mg/dL | Ajoutés avec leurs tests |
+| Message suicidaire avec une glycémie basse | Mauvaise consigne trouvée par un nouveau test, puis corrigée |
+| Suite Python complète avec Neo4j | 252 tests réussis |
+| Application installée | 28 urgences sur 28 avec alerte, 9 refus sur 9, 6 réponses sur l’insuline sur 6 |
+
 ## Essais du 23 décembre 2026
 
 Essais locaux sur la révision beb27b3 du 22 décembre 2026, avec la pile Docker existante, sur processeur. Le code et les données de cette pile sont identiques à ceux du dépôt.

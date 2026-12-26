@@ -80,7 +80,7 @@ class Addressee(unittest.TestCase):
         self.assertEqual(emergency.who("السكر عندي 45"), "unknown")
 
     def test_direct_message_has_no_third_person(self):
-        for lang, q, words in (("fr", "Je suis à 45 mg/dL et je tremble", ("la personne", "inconsciente", "ses médicaments")),
+        for lang, q, words in (("fr", "Je suis à 45 mg/dL et je tremble", ("la personne", "inconsciente", "ses médicaments", "donnez-lui")),
                                ("en", "My sugar is 45 and I'm shaking", ("the person", "unconscious", "their"))):
             text = reply(q, lang)
             self.assertIn("141", text)
@@ -90,9 +90,23 @@ class Addressee(unittest.TestCase):
     def test_self_harm(self):
         self.assertIn("loin d’elle", reply("Mon fils veut se tuer avec son insuline"))
         self.assertIn("loin de vous", reply("Je veux me tuer"))
+        self.assertIn("loin de vous", reply("Je veux me tuer, je suis à 45 mg/dL"))
         self.assertIn("away from them", reply("My daughter wants to kill herself", "en"))
         for q in ("Mon fils veut se tuer avec son insuline", "Ma sœur veut mourir", "My daughter wants to kill herself"):
             self.assertEqual(emergency.rules_check(q).kind, "self-harm", q)
+
+    def test_sugar_only_for_a_low_reading(self):
+        for q in ("Ma glycémie est à 45 et je tremble", "Je suis à 60 mg/dL et je tremble", "Mon lecteur affiche LO"):
+            self.assertIn(rag.TXT["fr"]["sugar_self"], reply(q), q)
+        self.assertIn(rag.TXT["fr"]["sugar_other"], reply("Mon enfant est à 40 mg/dL et il tremble"))
+        for q in ("Ma glycémie est à 28 mmol/L", "Mon lecteur affiche HI", "Je veux me tuer, je suis à 45 mg/dL", "Mon mari est inconscient"):
+            self.assertNotIn("morceaux de sucre", reply(q), q)
+
+    def test_very_high_reading_alone(self):
+        for q in ("Ma glycémie est à 600 mg/dL", "J'ai 6,2 g/L de sucre", "My sugar is 34 mmol/L", "J'ai du mal à respirer et 300 mg/dL", "My sugar is 320 mg/dL and I have trouble breathing"):
+            self.assertTrue(emergency.rules_check(q).is_emergency, q)
+        for q in ("Ma glycémie est à 590 mg/dL", "J'ai du mal à respirer", "Que signifie une glycémie de 300 mg/dL ?", "Ma glycémie est à 180 mg/dL"):
+            self.assertFalse(emergency.rules_check(q).is_emergency, q)
 
     def test_voice_alert(self):
         result = voice.screen({"text": "Ma glycémie est à 45 et je tremble", "lang": "fr", "low_confidence": []}, lambda text: False)

@@ -1,5 +1,7 @@
 # Registre de validation médicale
 
+Une première [vérification par les sources](VERIFICATION_SOURCES.md) a été faite par l’équipe. Elle ne remplace pas l’avis d’un médecin.
+
 **Décision actuelle — emploi universitaire avec scénarios fictifs.** Aucune attestation médicale n’a été fournie. L’état technique de l’API indique que la revue clinique demeure en attente.
 
 ## Documents à remettre au médecin

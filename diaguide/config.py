@@ -57,6 +57,7 @@ GRAPH_USE_UNVALIDATED = False
 MAX_QUESTION_CHARS = 1000
 HYPO_MGDL = 54.0
 HYPER_MGDL = 250.0
+VERY_HIGH_MGDL = 600.0  # alert without another sign: HAS 2025 gives >= 6 g/L for the hyperosmolar state
 MAX_AUDIO_SECONDS = 60
 STT_MODEL = _env("STT_MODEL", "small")
 STT_MIN_CONFIDENCE = _env("STT_MIN_CONFIDENCE", -1.0, float)  # avg log-prob below this -> ask to repeat (RG 24)

@@ -17,7 +17,7 @@ from langgraph.graph import END, StateGraph
 
 from . import references, config, graph, llm, factsheet, evidence, conversation, comparison, conflicts
 from . import prepared as fixed_answers
-from .emergency import alert, detect, normalize, rules_check, who
+from .emergency import alert, detect, low_glucose, normalize, rules_check, who
 from .retrieval import retrieve
 from . import dialogue, progress, language, learning, combined, interaction
 from . import clinical_context, multidoc
@@ -46,6 +46,10 @@ TXT = {
         "emergency_self": "En attendant les secours : faites venir quelqu’un près de vous et déverrouillez votre porte si vous le pouvez. "
                           "Ne conduisez pas vous-même. Gardez votre lecteur de glycémie et vos médicaments près de vous pour les montrer aux secours. "
                           "Dites à vos proches de ne rien vous donner par la bouche si vous perdez connaissance.",
+        "sugar_self": "Votre glycémie est basse. Si vous êtes bien réveillé et pouvez avaler, prenez du sucre tout de suite : "
+                      "morceaux de sucre, jus de fruit ou soda ordinaire, pas light.",
+        "sugar_other": "La glycémie est basse. Seulement si la personne est bien réveillée et peut avaler, donnez-lui du sucre tout de suite : "
+                       "morceaux de sucre, jus de fruit ou soda ordinaire, pas light.",
         "for_other": "Si c’est une autre personne qui est en danger : restez avec elle. Si elle est inconsciente, ne lui donnez rien à boire ni à manger "
                      "et placez-la en position latérale de sécurité.",
         "emergency": "En attendant les secours : restez avec la personne et ne la laissez pas seule. "
@@ -70,6 +74,10 @@ TXT = {
         "emergency_self": "While waiting for help: get someone to come and stay with you, and unlock your door if you can. "
                           "Do not drive yourself. Keep your glucose meter and medicines close to show the emergency team. "
                           "Tell the people around you to give you nothing by mouth if you pass out.",
+        "sugar_self": "Your blood sugar is low. If you are fully awake and can swallow, take sugar now: "
+                      "sugar cubes, fruit juice or regular soda, not diet.",
+        "sugar_other": "The blood sugar is low. Only if the person is fully awake and can swallow, give them sugar now: "
+                       "sugar cubes, fruit juice or regular soda, not diet.",
         "for_other": "If someone else is in danger: stay with them. If they are unconscious, give them nothing to eat or drink "
                      "and put them in the recovery position.",
         "emergency": "While waiting for help: stay with the person and do not leave them alone. "
@@ -691,6 +699,8 @@ def n_emergency_answer(s: State):
         text = txt["self_harm" if harm else "emergency_self"]
         if person == "unknown":
             text += "\n\n" + txt["self_harm_other" if harm else "for_other"]
+    if not harm and low_glucose(s["question"]):
+        text = txt["sugar_other" if person == "other" else "sugar_self"] + "\n\n" + text
     return {"status": "emergency", "answer": text, "sources": [], "categorie": s.get("categorie", "information")}
 
 

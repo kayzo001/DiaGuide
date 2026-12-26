@@ -79,7 +79,7 @@ class EmergencyAnswer(unittest.TestCase):
             out = rag.answer("Mon père est confus, il transpire et sa glycémie est à 45")
         self.assertEqual(out["status"], "emergency")
         self.assertTrue(out["alert"])
-        self.assertEqual(out["answer"], rag.TXT["fr"]["emergency"])
+        self.assertEqual(out["answer"], rag.TXT["fr"]["sugar_other"] + "\n\n" + rag.TXT["fr"]["emergency"])
 
 
 if __name__ == "__main__":

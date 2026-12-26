@@ -132,7 +132,8 @@ _SEVERE = re.compile("|".join([
 _DKA_STRONG = re.compile(r"ceton|keton|acetone|haleine[^.?!]{0,30}(?:fruit|pomme)|fruity breath|breath[^.?!]{0,20}fruit")
 _DKA_WEAK = re.compile("|".join([
     r"vomi", r"respir[^.?!]{0,20}(?:vite|rapide)", r"(?:breathing|breathe|breath)[^.?!]{0,15}(?:fast|rapid|quick|hard)",
-    r"(?:rapid|fast|deep) breathing", r"mal au ventre", r"douleurs? abdominal", r"abdominal pain", r"stomach (?:pain|ache)",
+    r"(?:rapid|fast|deep) breathing", r"(?:du mal|de la peine|difficultes?) a respirer", r"respir[^.?!]{0,10}(?:mal|difficile)",
+    r"(?:trouble|difficulty) breathing", r"short(?:ness)? of breath", r"(?:can't|cannot|hard to) breathe", r"mal au ventre", r"douleurs? abdominal", r"abdominal pain", r"stomach (?:pain|ache)",
 ]))
 
 # ---------- other emergencies happening now. Pending clinical review (docs/dossier_medecin.docx, 1.1 and 1.13 to 1.18) ----------
@@ -217,11 +218,14 @@ def rules_check(text: str, thresholds: dict | None = None) -> EmergencyResult:
     if (high and (strong or weak)) or (strong and weak):
         kind = kind or "dka"
         reasons.append("suspected ketoacidosis: high glucose or ketones with vomiting / rapid breathing (RG 09)")
+    if any(v >= config.VERY_HIGH_MGDL for v in vals):
+        kind = kind or "hyper"
+        reasons.append(f"glucose >= {config.VERY_HIGH_MGDL:g} mg/dL, even without another sign")
     if _METER_HI.search(norm) and not reasons and not _NOT_NOW.search(norm):
         kind = "hyper"
         reasons.append("meter shows HI: glucose above its measuring range")
-    acute = "" if reasons else _acute(norm)
-    if acute:
+    acute = _acute(norm)
+    if acute == "self-harm" or (acute and not reasons):  # self-harm wins: its message keeps insulin and medicines away
         kind = acute if acute == "self-harm" else "symptom"
         reasons.append(acute)
     return EmergencyResult(bool(reasons), kind, reasons, vals)
@@ -293,6 +297,12 @@ def who(text: str) -> str:
     if other or (helper and _OUT.search(q)) or (not own and _OUT.search(q)):
         return "unknown" if own else "other"
     return "self"
+
+
+def low_glucose(text: str) -> bool:
+    """A low reading is reported, so the message can mention sugar."""
+    res = rules_check(text)
+    return res.kind == "hypo" or any(v < 70 for v in res.glucose_mgdl)
 
 
 def alert(text: str, lang: str) -> str:
