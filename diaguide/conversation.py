@@ -1,7 +1,7 @@
 """Resolve a small grammar of French questions from user turns, never from generated claims."""
 import re
 
-from .emergency import normalize
+from .emergency import low_glucose, normalize
 from . import factsheet, terminology, language
 
 
@@ -352,6 +352,10 @@ _SPECIAL_CONTEXT = re.compile(r"\b(?:enceinte|grossesse|gestationnel|allait\w*|b
                               r"cancer|coeur|cardiaque|allerg\w*|coeliaque|gluten|jeune|jeuner|ramadan|hypo\w*|malaise|pancreas|chirurgie|opere\w*)\b")
 
 
+_AGAIN = re.compile(r"(?:(?:ca va|je vais|je me sens) (?:beaucoup )?mieux(?: maintenant)?[ ,.!]*)?(?:merci(?: beaucoup)?[ ,.!]*)?(?:et )?"
+                    r"comment (?:(?:puis[- ]je|je peux|peut[- ]on|faire pour) )?(?:eviter|empecher) (?:que (?:ca|cela) (?:recommence|se reproduise|revienne|m'arrive encore)|(?:ca|cela))")
+
+
 def _unsaid_subject(q,history):
     said=[key(clean(m["content"])) for m in history if m.get("role")=="user"]
     if not any(_SPECIAL_CONTEXT.search(old) for old in said):
@@ -359,6 +363,10 @@ def _unsaid_subject(q,history):
             m=pattern.fullmatch(q)
             if m:
                 return m.expand(full) if m.groups() else full
+    if _AGAIN.fullmatch(q) and not any(_SPECIAL_CONTEXT.search(re.sub(r"\bhypo\w*|\bmalaise\b","",old)) for old in said):
+        last=next((m["content"] for m in reversed(history) if m.get("role")=="user" and not _ACK.fullmatch(key(m["content"]))),"")
+        if low_glucose(last) or "hypoglycemie" in user_topics([dict(role="user",content=last)]):
+            return "Comment éviter une hypoglycémie ?"
     topic=(user_topics(history) or [""])[-1]
     if topic.startswith("diabete") and "gestationnel" not in topic:
         other=re.fullmatch(r"(?:et )?(?:quelle est |c'est quoi )?la difference avec le type ([12])",q)

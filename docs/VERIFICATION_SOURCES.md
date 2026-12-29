@@ -40,7 +40,7 @@ Le 26 décembre 2026, l'équipe a comparé les parties 1 à 4 du [dossier médec
 
 Les résumés 3.1 à 3.5 viennent du NIDDK. Ils correspondent à leur source. Pour 3.3, elle dit « may last for hours or days » : « persister » est fidèle.
 
-Quatre réponses ont été ajoutées le 29 décembre (3.22 à 3.25), chacune écrite à partir de citations exactes. Les quinze premières (3.6 à 3.21) ont été relues phrase par phrase avec leurs citations. Aucune contradiction trouvée. Les conseils de prudence sans citation restent des choix de l'équipe. Deux désaccords entre sources restent ouverts : la conservation de l'insuline (25 ou 30 °C, 28 jours ou 4 à 6 semaines) et la réserve en soute.
+Cinq réponses ont été ajoutées le 29 décembre (3.22 à 3.26), chacune écrite à partir de citations exactes. Les quinze premières (3.6 à 3.21) ont été relues phrase par phrase avec leurs citations. Aucune contradiction trouvée. Les conseils de prudence sans citation restent des choix de l'équipe. Deux désaccords entre sources restent ouverts : la conservation de l'insuline (25 ou 30 °C, 28 jours ou 4 à 6 semaines) et la réserve en soute.
 
 ## Réponses de référence (partie 4)
 

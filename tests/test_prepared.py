@@ -1,4 +1,4 @@
-"""The nineteen prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
+"""The twenty prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
 import unittest
 from unittest.mock import patch
 
@@ -27,6 +27,7 @@ ASKED = {
                        ("en", "Can you explain the difference between type 1 and type 2 diabetes?")],
     "fruit": [("fr", "Peut-on manger des fruits avec un diabète ?"), ("en", "Can I eat fruit if I have diabetes?")],
     "exercise": [("fr", "Est-ce que le sport aide contre le diabète ?"), ("en", "Does exercise help with diabetes?")],
+    "low_glucose_prevention": [("fr", "Comment éviter une hypoglycémie ?"), ("en", "How can I prevent low blood sugar?")],
     "monitoring": [("fr", "Comment surveiller le diabète ?"), ("en", "How should I monitor my diabetes?")],
     "ramadan": [("fr", 'Puis-je faire le ramadan avec un diabète de type 2 ?'), ("en", 'Can I fast during Ramadan with type 2 diabetes?')],
     "pregnancy": [("fr", "Je suis enceinte et diabétique, que dois-je surveiller ?"),
@@ -57,6 +58,12 @@ WORDINGS = {
         ("fr", "Pourquoi le sport est important quand on est diabétique ?"),
         ("en", "What are the benefits of walking for people with diabetes?"),
         ("en", "Why is physical activity good for diabetes?"),
+    ],
+    "low_glucose_prevention": [
+        ("fr", "Comment prévenir les hypoglycémies quand on est diabétique ?"),
+        ("fr", "Comment faire pour éviter les hypos ?"),
+        ("en", "How do I avoid hypos?"),
+        ("en", "Tips for preventing hypoglycemia"),
     ],
     "monitoring": [
         ("fr", "Comment on surveille le diabète ?"),
@@ -319,6 +326,11 @@ WORDINGS = {
 }
 # Another value, cause, person, medicine or symptom: a fixed answer would be wrong or unsafe.
 NEVER = [
+    ("fr", "Comment éviter une hypoglycémie chez mon bébé ?"),
+    ("fr", "Comment éviter une hypoglycémie pendant la grossesse ?"),
+    ("fr", "Je fais une hypo, comment éviter de m'évanouir ?"),
+    ("fr", "Combien d'insuline retirer pour éviter une hypoglycémie ?"),
+    ("en", "How much insulin should I skip to avoid low blood sugar?"),
     ("fr", "Quelle est la différence entre le diabète de type 1 et le diabète gestationnel ?"),
     ("fr", "J'ai un diabète de type 1 ou de type 2 ?"),
     ("en", "Do I have type 1 or type 2 diabetes?"),

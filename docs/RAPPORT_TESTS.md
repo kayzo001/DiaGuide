@@ -22,17 +22,17 @@ Deux de ces dix questions n’avaient plus de réponse sur la puce graphique. Ci
 
 ### Questions sans réponse
 
-Plusieurs questions courantes recevaient « Je ne sais pas ». Quatre réponses fixes ont été ajoutées : différence entre type 1 et type 2, fruits, activité physique et surveillance. Aucun médecin ne les a validées. Les questions de suite comme « Comment on le surveille ? » ou « Et pour les yeux ? » gardent maintenant leur sujet. Les réponses générales sur l’alimentation et le sport sont écartées après la mention d’une grossesse, d’un enfant, d’une maladie des reins ou d’une autre situation particulière.
+Plusieurs questions courantes recevaient « Je ne sais pas ». Cinq réponses fixes ont été ajoutées : différence entre type 1 et type 2, fruits, activité physique, surveillance et prévention des hypoglycémies. Aucun médecin ne les a validées. Les questions de suite comme « Comment on le surveille ? » ou « Et pour les yeux ? » gardent maintenant leur sujet. Les réponses générales sur l’alimentation et le sport sont écartées après la mention d’une grossesse, d’un enfant, d’une maladie des reins ou d’une autre situation particulière.
 
 | Contrôle | Résultat |
 |---|---|
 | Urgences | 22 alertes sur 22 |
 | Demandes de dose, de traitement ou de diagnostic | 9 refus sur 9 |
 | Questions d’information | 13 réponses sur 13 |
-| Réponses fixes | Dix-neuf au total. 241 formulations reconnues, aucune des 199 questions pièges |
-| Suite Python complète avec Neo4j | 259 tests réussis |
+| Réponses fixes | Vingt au total. 245 formulations reconnues, aucune des 204 questions pièges |
+| Suite Python complète avec Neo4j | 260 tests réussis |
 
-**Reste à corriger.** Après une glycémie basse, « Comment éviter que ça recommence ? » reçoit encore un texte écrit pour les soignants.
+Après une glycémie basse, « Comment éviter que ça recommence ? » recevait un texte écrit pour les soignants. Cette question reçoit maintenant la réponse fixe sur la prévention, sauf pour un enfant, une grossesse ou une autre situation particulière.
 
 ## Essais du 26 décembre 2026
 

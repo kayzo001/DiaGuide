@@ -1,4 +1,4 @@
-"""Prepared answers to nineteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to twenty questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -139,6 +139,11 @@ _QUESTIONS.update({
         "en": ((r"\b(?:exercis(?:e|ing)|sports?|physical activity|walking|being active)\b", r"\bdiabet(?:es|ics?)\b",
                 r"\b(?:helps?|benefits?|good|useful|important|improve)\b"),
                "can does how why of for people person if have when type 1 2 physical activity you")},
+    "low_glucose_prevention": {
+        "fr": ((r"\bhypo(?:s|glycemies?)?\b", r"\b(?:eviter|prevenir|prevention|empecher)\b"),
+               "comment peut puis peux on dois doit faut il faire pour quand si diabete diabetique diabetiques type 1 2 conseils"),
+        "en": ((r"\b(?:hypo(?:s|glycemia|glycaemia)?|low (?:blood )?(?:sugar|glucose))\b", r"\b(?:prevent(?:ing)?|avoid(?:ing)?)\b"),
+               "how can should could you people person if when have diabetes diabetic type 1 2 tips")},
     "monitoring": {
         "fr": ((r"\b(?:surveiller|surveille|surveillance|suivre|suivi|controler)\b", r"\bdiabet(?:e|iques?)\b"),
                "comment dois doit on faut il bien peut se faire faire quand si type 1 2 regulierement"),
@@ -440,6 +445,28 @@ ANSWERS = {
         ("Parlez à votre médecin avant de commencer une nouvelle activité ou d’en faire plus",
          "Talk to your doctor before starting a new activity or doing more",
          (("NIDDK_EATING", "Talk with your health care professional before starting a new physical activity or changing how much physical activity you do."),))),
+    "low_glucose_prevention": (
+        ("Parlez à votre médecin de toute baisse de glycémie. Demandez si un de vos médicaments peut faire trop baisser la glycémie et si votre traitement doit être adapté. Ne changez pas vos doses seul",
+         "Tell your doctor about any low blood glucose. Ask if one of your medicines can cause low blood glucose and if your treatment needs adjusting. Do not change your doses on your own",
+         (("NIDDK_HYPO_EN", "Ask your team if any of your diabetes medicines can cause low blood glucose and how you can prevent and treat symptoms. Work with your doctor or health care team to adjust your diabetes management plan as needed."),)),
+        ("Mangez assez de glucides aux repas et aux collations, comme prévu avec votre équipe de soins",
+         "Eat enough carbs at meals and snacks, as planned with your care team",
+         (("NIDDK_HYPO_EN", "Make sure your regular eating plan includes meals, snacks, and beverages with enough carbohydrates to help keep your blood glucose level in your target range."),)),
+        ("Gardez toujours du sucre rapide sur vous : comprimés de glucose ou petite brique de jus",
+         "Always carry fast sugar: glucose tablets or a juice box",
+         (("NIDDK_HYPO_EN", "such as glucose tablets or a juice box, with you."),)),
+        ("Le sport peut faire baisser la glycémie pendant l’effort et plusieurs heures après. Demandez à votre équipe quand la mesurer et s’il faut une collation avant",
+         "Exercise can lower blood glucose during the activity and for hours afterward. Ask your team when to check it and if you need a snack before",
+         (("NIDDK_HYPO_EN", "Physical activity can lower your blood glucose during the activity and for hours afterward. You may need to check your blood glucose before, during, and after physical activity"),
+          ("NIDDK_HYPO_EN", "For example, you might eat a snack before physical activity to prevent low blood glucose."))),
+        ("Si vous buvez de l’alcool, mangez en même temps",
+         "If you drink alcohol, eat some food at the same time",
+         (("NIDDK_HYPO_EN", "if you drink alcoholic beverages, it’s safer to eat some food at the same time."),)),
+        ("Si les baisses sont fréquentes ou si vous ne les sentez pas venir, demandez si un capteur de glycémie avec alarme peut vous aider",
+         "If lows happen often or you do not feel them coming, ask if a glucose sensor with an alarm could help",
+         (("NIDDK_HYPO_EN", "have hypoglycemia unawareness or have low blood glucose often, a continuous glucose monitor (CGM) may be a good option. The CGM measures your blood glucose level at regular times and can sound an alarm"),)),
+        ("Si les signes reviennent, mesurez votre glycémie. En cas de confusion, de convulsions ou de perte de connaissance, il faut appeler le 141.",
+         "If the signs come back, check your blood glucose. In case of confusion, a seizure or fainting, call 141.", ())),
     "monitoring": (
         ("L’HbA1c, une prise de sang, montre la glycémie moyenne des 3 derniers mois. Les experts la recommandent au moins 2 fois par an",
          "The A1C blood test shows your average blood glucose over the last 3 months. Experts recommend it at least twice a year",
