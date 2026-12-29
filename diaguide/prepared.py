@@ -1,4 +1,4 @@
-"""Prepared answers to fifteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to nineteen questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -120,6 +120,31 @@ _FELT = re.compile(r"\b(?:j ai|il a|elle a|on a|i have|i ve|he has|she has) (?:\
 _KIDNEY_DISEASE = re.compile(r"\bj ai (?:une |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?kidney\b")
 # "I feel sick when my glucose rises" asks about the opposite cause.
 _REVERSED = re.compile(r"\b(?:quand|lorsque|si|when|if|while) (?:(?:ma|mon|la|le|my|the) )?(?:taux de |blood )?(?:glycemie|sucre|glucose|sugar)\b")
+
+_QUESTIONS.update({
+    "diabetes_types": {
+        "fr": ((r"\b(?:differences?|different|distinguer|comparer|comparaison)\b", r"\btype 1\b", r"\b(?:type )?2\b"),
+               "entre diabete diabetes type comment explique expliquer peux tu moi quelles quoi principale principales"),
+        "en": ((r"\b(?:differences?|different|distinguish|compare)\b", r"\btype (?:1|one)\b", r"\b(?:type )?(?:2|two)\b"),
+               "between diabetes type can you explain me tell main how from and please could s")},
+    "fruit": {
+        "fr": ((r"\bfruits?\b", r"\bdiabet(?:e|iques?)\b"),
+               "peut peuvent sont aux puis peux dois doit on manger faut il eviter limiter quand si autorise autorises interdit interdits bon bons mauvais pour combien par jour type 1 2 personne consommer"),
+        "en": ((r"\bfruits?\b", r"\bdiabet(?:es|ics?)\b"),
+               "can should could eat eating have if when avoid limit ok okay good bad safe people person someone type 1 2 how much many per day you")},
+    "exercise": {
+        "fr": ((r"\b(?:sport|sportives?|activites? physiques?|exercices?(?: physiques?)?|marche|marcher)\b", r"\bdiabet(?:e|iques?)\b",
+                r"\b(?:aide(?:nt|r)?|bienfaits?|benefices?|avantages?|utiles?|bon(?:ne)?s?|important(?:e|es|s)?|ameliore(?:nt|r)?)\b"),
+               "contre pour quand si on peut faire activite physique type 1 2 personne pourquoi comment"),
+        "en": ((r"\b(?:exercis(?:e|ing)|sports?|physical activity|walking|being active)\b", r"\bdiabet(?:es|ics?)\b",
+                r"\b(?:helps?|benefits?|good|useful|important|improve)\b"),
+               "can does how why of for people person if have when type 1 2 physical activity you")},
+    "monitoring": {
+        "fr": ((r"\b(?:surveiller|surveille|surveillance|suivre|suivi|controler)\b", r"\bdiabet(?:e|iques?)\b"),
+               "comment dois doit on faut il bien peut se faire faire quand si type 1 2 regulierement"),
+        "en": ((r"\b(?:monitor(?:ed|ing)?|keep track|keep an eye)\b", r"\bdiabet(?:es|ics?)\b"),
+               "how should can do you people person of on type 1 2 if have when be")},
+})
 
 _TRIALS = ("ADA_SOC26_S9", "Dedicated kidney outcomes trials in people with CKD and type 2 diabetes have shown that the SGLT2 inhibitors "
            "empagliflozin, canagliflozin, and dapagliflozin have beneficial effects on slowing progression of CKD and CV outcomes in this population")
@@ -368,6 +393,68 @@ ANSWERS = {
          "Before you leave, ask your doctor how to adapt your treatment to the time difference. Do not change your doses on your own",
          (("CDC_TRAVEL", "Find out how to adjust your medicines for different time zones and eating schedules, or how to get refills if needed."),)),
         ("Gardez une ordonnance à votre nom avec vous.", "Carry a prescription in your name.", ())),
+    "diabetes_types": (
+        ("Type 1 : le corps fabrique peu ou pas d’insuline, car ses défenses détruisent les cellules du pancréas qui la fabriquent",
+         "Type 1: the body makes little or no insulin, because the immune system destroys the pancreas cells that make it",
+         (("NIDDK_WHAT_IS", "If you have type 1 diabetes, your body makes little or no insulin. Your immune system attacks and destroys the cells in your pancreas that make insulin."),)),
+        ("Type 2 : le corps utilise mal l’insuline, et le pancréas n’en fabrique pas assez pour garder une glycémie normale",
+         "Type 2: the body does not use insulin properly, and the pancreas does not make enough to keep blood glucose normal",
+         (("NIDDK_WHAT_IS", "If you have type 2 diabetes, the cells in your body don’t use insulin properly. The pancreas may be making insulin but is not making enough insulin to keep your blood glucose level in the normal range."),)),
+        ("Le type 1 est souvent découvert chez l’enfant ou le jeune adulte. Le type 2 est le plus fréquent. Les deux peuvent apparaître à tout âge",
+         "Type 1 is often found in children and young adults. Type 2 is the most common. Both can appear at any age",
+         (("NIDDK_WHAT_IS", "Type 1 diabetes is usually diagnosed in children and young adults, although it can appear at any age."),
+          ("NIDDK_WHAT_IS", "Type 2 diabetes is the most common type of diabetes."),
+          ("NIDDK_WHAT_IS", "You can develop type 2 diabetes at any age, even during childhood."))),
+        ("Le surpoids, l’obésité et des cas dans la famille augmentent le risque de type 2",
+         "Overweight, obesity and a family history raise the risk of type 2",
+         (("NIDDK_WHAT_IS", "You are more likely to develop type 2 diabetes if you have risk factors, such as overweight or obesity, and a family history of the disease."),)),
+        ("Avec un type 1, l’insuline est nécessaire chaque jour pour rester en vie",
+         "With type 1, insulin is needed every day to stay alive",
+         (("NIDDK_WHAT_IS", "People with type 1 diabetes need to take insulin every day to stay alive."),)),
+        ("Seul un médecin peut dire de quel type il s’agit.", "Only a doctor can tell which type someone has.", ())),
+    "fruit": (
+        ("Oui, les fruits peuvent faire partie de vos repas",
+         "Yes, fruit can be part of your meals",
+         (("NIDDK_EATING", "Healthy meal plans for people who have diabetes may include\n\ndairy or plant-based dairy products\n\nfruits"),)),
+        ("Ils contiennent des glucides, qui peuvent faire monter la glycémie. Certains fruits en ont plus que d’autres aliments : tenez-en compte dans le repas",
+         "Fruit contains carbs, which can raise blood glucose. Some fruits have more than other foods: count them in your meal",
+         (("NIDDK_EATING", "Your body turns carbohydrates, or carbs, from food into glucose, which can raise your blood glucose level. Some fruits, beans, and starchy vegetables—such as potatoes and corn—have more carbs than other foods. Keep carbs in mind when planning your meals."),)),
+        ("Pour le diabète de type 2, la Haute Autorité de santé (France) recommande 2 ou 3 fruits par jour, selon leur quantité de glucides",
+         "For type 2 diabetes, the French health authority (HAS) recommends 2 or 3 fruits a day, depending on their carbs",
+         (("HAS_PARCOURS_DT2_2025", "Recommander la consommation de 2 ou 3 fruits par jour en équivalence glucidique."),)),
+        ("Limitez les jus et les autres boissons sucrées",
+         "Limit juice and other sweet drinks",
+         (("NIDDK_EATING", "sugary foods, such as cookies and cakes, and sweet drinks, such as soda, juice, flavored coffee, and sports drinks"),)),
+        ("Demandez à votre équipe de soins la quantité qui vous convient, surtout si vous avez une maladie des reins.",
+         "Ask your care team how much is right for you, especially if you have kidney disease.", ())),
+    "exercise": (
+        ("Oui. Une activité physique régulière aide à gérer le diabète et à rester en bonne santé",
+         "Yes. Regular physical activity helps you manage diabetes and stay healthy",
+         (("NIDDK_EATING", "Research shows that regular physical activity helps people manage their diabetes and stay healthy."),)),
+        ("Elle peut faire baisser la glycémie, la tension et le cholestérol, et améliorer le cœur, le poids, l’humeur, le sommeil, l’équilibre et la mémoire",
+         "It may lower blood glucose, blood pressure and cholesterol, and improve your heart, weight, mood, sleep, balance and memory",
+         (("NIDDK_EATING", "Benefits of physical activity may include\n\nlower blood glucose, blood pressure, and cholesterol levels\n\nbetter heart health\n\nhealthier weight\n\nbetter mood and sleep\n\nbetter balance and memory"),)),
+        ("Attention : avec l’insuline ou un sulfamide hypoglycémiant, la glycémie peut descendre trop bas pendant l’effort. Demandez à votre équipe s’il faut manger avant, pendant ou après",
+         "Be careful: with insulin or a sulfonylurea, blood glucose can drop too low during exercise. Ask your team if you should eat before, during or after",
+         (("NIDDK_EATING", "Ask your health care team if you should eat before, during, or after physical activity. Some diabetes medicines, such as sulfonylureas or insulin, may make your blood glucose level drop too low during exercise or if you skip or delay a meal."),)),
+        ("Parlez à votre médecin avant de commencer une nouvelle activité ou d’en faire plus",
+         "Talk to your doctor before starting a new activity or doing more",
+         (("NIDDK_EATING", "Talk with your health care professional before starting a new physical activity or changing how much physical activity you do."),))),
+    "monitoring": (
+        ("L’HbA1c, une prise de sang, montre la glycémie moyenne des 3 derniers mois. Les experts la recommandent au moins 2 fois par an",
+         "The A1C blood test shows your average blood glucose over the last 3 months. Experts recommend it at least twice a year",
+         (("NIDDK_MANAGING", "The A1C test shows your average blood glucose level over the last 3 months."),
+          ("NIDDK_A1C_EN", "Experts recommend that people with diabetes have an A1C test at least twice a year."))),
+        ("À la maison, un lecteur montre la glycémie du moment. Demandez à votre équipe quand la mesurer, et notez les résultats",
+         "At home, a meter shows your blood glucose at that moment. Ask your team when to check it, and write down the results",
+         (("NIDDK_MANAGING", "You can check your blood glucose level at home with a blood glucose meter."),
+          ("NIDDK_MANAGING", "Ask your health care team about the best way to check your blood glucose level and how often you should check it. Make sure to keep a record of your blood glucose self-checks"))),
+        ("Faites aussi suivre votre tension et votre cholestérol. Trop élevés, ils peuvent abîmer le cœur et les vaisseaux",
+         "Have your blood pressure and cholesterol followed too. When too high, they can damage your heart and blood vessels",
+         (("NIDDK_MANAGING", "High blood pressure can damage your heart, kidneys, brain, and eyes."),
+          ("NIDDK_MANAGING", "Unhealthy levels of cholesterol in your blood can build up and clog your blood vessels, which may result in a heart attack or a stroke."))),
+        ("Demandez aussi à votre médecin quand faire contrôler vos yeux, vos reins et vos pieds.",
+         "Also ask your doctor when to have your eyes, kidneys and feet checked.", ())),
 }
 
 

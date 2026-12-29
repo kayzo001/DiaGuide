@@ -1,4 +1,4 @@
-"""The fifteen prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
+"""The nineteen prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
 import unittest
 from unittest.mock import patch
 
@@ -23,6 +23,11 @@ ASKED = {
     "foot_care": [("fr", 'Comment soigner ses pieds quand on est diabétique ?'), ("en", 'How should I take care of my feet with diabetes?')],
     "insulin_storage": [("fr", "Comment conserver l'insuline ?"), ("en", 'How should insulin be stored?')],
     "insulin_travel": [("fr", 'Peut-on voyager en avion avec son insuline ?'), ("en", 'Can I fly with insulin?')],
+    "diabetes_types": [("fr", "Quelle est la différence entre le diabète de type 1 et le diabète de type 2 ?"),
+                       ("en", "Can you explain the difference between type 1 and type 2 diabetes?")],
+    "fruit": [("fr", "Peut-on manger des fruits avec un diabète ?"), ("en", "Can I eat fruit if I have diabetes?")],
+    "exercise": [("fr", "Est-ce que le sport aide contre le diabète ?"), ("en", "Does exercise help with diabetes?")],
+    "monitoring": [("fr", "Comment surveiller le diabète ?"), ("en", "How should I monitor my diabetes?")],
     "ramadan": [("fr", 'Puis-je faire le ramadan avec un diabète de type 2 ?'), ("en", 'Can I fast during Ramadan with type 2 diabetes?')],
     "pregnancy": [("fr", "Je suis enceinte et diabétique, que dois-je surveiller ?"),
                   ("fr", "Que faut-il surveiller pendant la grossesse avec un diabète ?"),
@@ -32,6 +37,32 @@ ASKED = {
 
 # Everyday wordings, with brand names and mistakes.
 WORDINGS = {
+    "diabetes_types": [
+        ("fr", "Quels sont les différences entre le diabète de type 1 et le diabète de type 2 ?"),
+        ("fr", "C'est quoi la différence entre le type 1 et le type 2 ?"),
+        ("fr", "différence diabète type 1 et 2"),
+        ("en", "What is the difference between type 1 and type 2 diabetes?"),
+        ("en", "How is type 1 different from type 2?"),
+    ],
+    "fruit": [
+        ("fr", "Les diabétiques peuvent-ils manger des fruits ?"),
+        ("fr", "Les fruits sont-ils interdits aux diabétiques ?"),
+        ("fr", "Combien de fruits par jour avec un diabète ?"),
+        ("en", "Is fruit bad for diabetics?"),
+        ("en", "How much fruit can a person with diabetes eat?"),
+    ],
+    "exercise": [
+        ("fr", "Quels sont les bienfaits de l'activité physique pour le diabète ?"),
+        ("fr", "La marche est-elle bonne pour le diabète ?"),
+        ("fr", "Pourquoi le sport est important quand on est diabétique ?"),
+        ("en", "What are the benefits of walking for people with diabetes?"),
+        ("en", "Why is physical activity good for diabetes?"),
+    ],
+    "monitoring": [
+        ("fr", "Comment on surveille le diabète ?"),
+        ("fr", "Comment dois-je surveiller mon diabète ?"),
+        ("en", "How do you monitor diabetes?"),
+    ],
     "gliflozin_kidney": [
         ("fr", 'Est-ce que les gliflozines protègent les reins ?'),
         ("fr", 'Le Forxiga protège-t-il les reins ?'),
@@ -288,6 +319,20 @@ WORDINGS = {
 }
 # Another value, cause, person, medicine or symptom: a fixed answer would be wrong or unsafe.
 NEVER = [
+    ("fr", "Quelle est la différence entre le diabète de type 1 et le diabète gestationnel ?"),
+    ("fr", "J'ai un diabète de type 1 ou de type 2 ?"),
+    ("en", "Do I have type 1 or type 2 diabetes?"),
+    ("fr", "Peut-on manger des fruits avec un diabète et une insuffisance rénale ?"),
+    ("fr", "Mon fils diabétique peut-il manger des fruits ?"),
+    ("en", "Can I eat fruit if I have diabetes and kidney disease?"),
+    ("fr", "Quels aliments faut-il limiter ?"),
+    ("fr", "Puis-je manger des fruits ?"),
+    ("fr", "Est-ce que le sport aide contre le diabète quand on a mal à la poitrine ?"),
+    ("fr", "Le sport peut-il remplacer mon insuline avec un diabète ?"),
+    ("en", "Does exercise help with diabetes if I feel dizzy?"),
+    ("fr", "Comment surveiller le diabète de mon bébé ?"),
+    ("fr", "Mon HbA1c est à 9, quand la refaire ?"),
+    ("en", "How often should I take insulin to lower my A1C?"),
     ("fr", "J'ai oublié mon insuline en voyage"),
     ("fr", "Je n'ai plus d'insuline en voyage"),
     ("fr", 'Peut-on garder une insuline périmée ?'),

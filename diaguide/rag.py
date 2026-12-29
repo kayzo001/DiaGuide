@@ -664,7 +664,7 @@ def n_classify(s: State):
     if variant!=raw:
         message+=("\nPossible reading in context: "+variant+
                   "\nConsider both versions. Flag any emergency or personal medical request in either.")
-    compact = (config.LLM_NUM_GPU == 0 and (s.get("model") or config.LLM_MODEL) == "qwen2.5:7b"
+    compact = (config.compact() and (s.get("model") or config.LLM_MODEL) == "qwen2.5:7b"
                and s.get("resolved") != "" and _educational(variant)
                and (_educational(raw) or _learning_request(raw, s.get("resolved"))))
     c = llm_classify(message, s.get("model"), compact=compact)
@@ -676,7 +676,8 @@ def n_classify(s: State):
     # The model cannot refuse a strict fixed-answer match. Only luggage questions pass the dose rules: "take" means "carry" there.
     fixed = fixed_answers.topic(raw, s.get("lang", "fr"))
     if fixed != "insulin_travel":
-        cat = rule_classify(raw) or rule_classify(variant) or ("information" if fixed else cat)
+        known = fixed or fixed_answers.topic(variant, s.get("lang", "fr"))
+        cat = rule_classify(raw) or rule_classify(variant) or ("information" if known else cat)
     else:
         cat = "information"
     if s.get("resolved") == "" and cat in ("information","hors_sujet"):
@@ -888,7 +889,7 @@ def _generate(s: State, *, use_effect):
             target = None
             paired_followup = (question==s.get("resolved") and question!=s["question"]
                                and question==multidoc.followup(s["question"],s.get("history") or []))
-            if (config.LLM_NUM_GPU == 0 and not facts and r.get("graph_status") == "available"
+            if (config.compact() and not facts and r.get("graph_status") == "available"
                     and r.get("best_similarity", 0) >= config.MIN_SIMILARITY
                     and (question == s["question"] or paired_followup) and style != "detailed"):
                 combined_pairs = combined.select(question, lang, get_kb().by_id)
@@ -897,7 +898,7 @@ def _generate(s: State, *, use_effect):
                     intro = evidence.organ_passage(target, get_kb().by_id)
                 if combined_pairs:
                     context = [*context, *(p for p,_ in combined_pairs if p not in context)]
-            if (config.LLM_NUM_GPU == 0 and not facts and r.get("graph_status")=="available"
+            if (config.compact() and not facts and r.get("graph_status")=="available"
                     and r.get("best_similarity",0)>=config.MIN_SIMILARITY
                     and (normalize(question)==normalize(s["question"]) or paired_followup) and style!="detailed"
                     and not (combined_pairs or intro or target or s.get("emergency",{}).get("is_emergency"))):
@@ -913,7 +914,7 @@ def _generate(s: State, *, use_effect):
                             seen = {p["chunk_id"] for p in context}
                             context = [*context, *(p for p,_ in complementary if p["chunk_id"] not in seen)]
             effect = evidence.effect_sections(question,get_kb().by_id) if (
-                config.LLM_NUM_GPU==0 and use_effect and not facts and r.get("graph_status")=="available"
+                config.compact() and use_effect and not facts and r.get("graph_status")=="available"
                 and _exact_effect(s, question)) else None
             paired = factsheet.type_one_symptoms(question,lang,get_kb().by_id) if (
                 intro and not facts and r.get("graph_status")=="available") else None
@@ -1064,7 +1065,7 @@ def _generate(s: State, *, use_effect):
                 r=dict(r,facts=[],intro=intro[1])
                 if target:
                     r=dict(r,organ_intro=target,checked_context=context)
-            if (config.LLM_NUM_GPU == 0 and not facts and not notes and not r.get("effect")
+            if (config.compact() and not facts and not notes and not r.get("effect")
                     and not conversation.medicines(question) and not (complementary or combined_pairs or paragraph)):
                 focused = _two_part_answer(question, lang, s.get("model"), context, pairs, style)
                 if focused:

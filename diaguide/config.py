@@ -31,6 +31,14 @@ EMBED_MODEL = _env("EMBED_MODEL", "bge-m3")
 EMBED_NUM_GPU = int(_env("EMBED_NUM_GPU", "0"))
 # llama3.1:8b on the Arc iGPU loops / misclassifies (checked 2026-12-11); set 0 to run the LLM on CPU. -1 lets Ollama choose.
 LLM_NUM_GPU = int(_env("LLM_NUM_GPU", "0"))
+# Exact-quote shortcuts and short prompts, written for the CPU. Set DIAGUIDE_COMPACT=1 to keep the same answers on a GPU.
+COMPACT = _env("DIAGUIDE_COMPACT", "0") == "1"
+
+
+def compact():
+    return LLM_NUM_GPU == 0 or COMPACT
+
+
 CPU_CAPACITY = runtime.available_cpus()
 MEMORY_GIB = runtime.memory_gib()
 CPU_THREADS = _env("DIAGUIDE_CPU_THREADS", runtime.threads(CPU_CAPACITY), int)

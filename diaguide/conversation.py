@@ -339,8 +339,50 @@ _SHORT_TOPIC = re.compile(r"(?:et |sinon )?(?:la meme question |idem |pareil )?(
                           r"(?:le |les |l')?(sommeil|sport|exercice|activite physique|glucides)")
 
 
+# Questions that leave "with diabetes" unsaid. A special situation in the chat needs its own advice, so these general answers stay out.
+_UNSAID = (
+    (re.compile(r"(?:et )?(?:quels|quel) aliments? (?:faut[- ]il|dois[- ]je|doit[- ]on|je dois|il faut) (limiter|eviter)"), r"Quels aliments \1 quand on a un diabète ?"),
+    (re.compile(r"(?:et )?(?:les fruits,? (?:je peux|on peut|puis[- ]je|peut[- ]on) en manger|(?:puis[- ]je|je peux|peut[- ]on|on peut) manger des fruits|(?:et )?(?:pour )?les fruits)"),
+     "Peut-on manger des fruits avec un diabète ?"),
+    (re.compile(r"(?:et )?(?:est[- ]ce que )?(?:le sport|l'exercice|la marche|l'activite physique)(?: ca)? (?:aide|est utile|est important)(?:[- ]t[- ]il|[- ]t[- ]elle)?|"
+                r"je marche (?:\d{1,3} (?:minutes?|min|heures?|h) )?(?:par jour|tous les jours|chaque jour)[ .,!]*(?:quels sont|c'est quoi) les (?:bienfaits|benefices|avantages)"),
+     "Est-ce que l'activité physique aide quand on a un diabète ?"),
+)
+_SPECIAL_CONTEXT = re.compile(r"\b(?:enceinte|grossesse|gestationnel|allait\w*|bebe|enfants?|fils|fille|\d+ (?:ans|mois)|reins?|renale?s?|dialyse|greff\w*|"
+                              r"cancer|coeur|cardiaque|allerg\w*|coeliaque|gluten|jeune|jeuner|ramadan|hypo\w*|malaise|pancreas|chirurgie|opere\w*)\b")
+
+
+def _unsaid_subject(q,history):
+    said=[key(clean(m["content"])) for m in history if m.get("role")=="user"]
+    if not any(_SPECIAL_CONTEXT.search(old) for old in said):
+        for pattern,full in _UNSAID:
+            m=pattern.fullmatch(q)
+            if m:
+                return m.expand(full) if m.groups() else full
+    topic=(user_topics(history) or [""])[-1]
+    if topic.startswith("diabete") and "gestationnel" not in topic:
+        other=re.fullmatch(r"(?:et )?(?:quelle est |c'est quoi )?la difference avec le type ([12])",q)
+        if other and not topic.endswith(other[1]):
+            return "Quelle est la différence entre le diabète de type 1 et le diabète de type 2 ?"
+        if re.fullmatch(r"(?:et )?comment (?:(?:on|je) (?:le|la) surveille|(?:le|se) surveiller|(?:faut[- ]il|dois[- ]je|peut[- ]on) le surveiller|ca se surveille)",q):
+            return "Comment surveiller le diabète ?"
+    if topic=="hba1c" and re.fullmatch(r"(?:et )?(?:tous les combien|combien de fois(?: par an)?|a quelle frequence) (?:faut[- ]il|dois[- ]je|doit[- ]on|il faut|on doit)"
+                                       r" (?:la |le )?(?:controler|faire|mesurer|refaire|verifier)",q):
+        return "Tous les combien faut-il contrôler l'HbA1c ?"
+    harmed=re.fullmatch(r"comment le diabete (?:affecte|abime|endommage)(?:[- ]t[- ]il)? les (reins|pieds)",said[-1]) if said else None
+    if harmed and re.fullmatch(r"(?:et )?comment (?:les proteger|en prendre soin)",q):
+        return f"Comment protéger ses {harmed[1]} ?"
+    organ=re.fullmatch(r"(?:et )?(?:pour )?(?:les |le )?(yeux|reins|coeur|pieds)",q)
+    if organ and said and re.fullmatch(r"(?:quelles )?(?:sont les )?complications (?:peut[- ]on avoir|possibles|du diabete)?(?: avec le temps)?",said[-1]):
+        return "Comment le diabète affecte "+_ORGANS[organ[1]]+" ?"
+    return None
+
+
 def _linked_question(q,history):
     """Only carry a known educational intent, never a reading or an inferred treatment."""
+    unsaid=_unsaid_subject(q,history)
+    if unsaid:
+        return unsaid
     recall=re.fullmatch(r"(?:reprends|reviens sur|retour a|rappelle.moi) (?:ma |la )?(?:derniere |premiere )?question (?:sur|concernant) (?:le |la |l')?(.+)",q)
     if recall:
         subject=key(clean(recall[1]))

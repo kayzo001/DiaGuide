@@ -34,7 +34,7 @@ def verification_vectors(claims, sources):
     """Preserve the ordering and full-text inputs of the claim verifier."""
     texts = [p["texte"] for p in sources]
     model = config.EMBED_MODEL
-    if config.LLM_NUM_GPU != 0 or not all(p.get("chunk_id") for p in sources):
+    if not config.compact() or not all(p.get("chunk_id") for p in sources):
         return embed(claims + texts)[0]
     revision = _embedding_revision(model)
     if not revision:

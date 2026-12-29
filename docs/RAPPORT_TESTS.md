@@ -1,5 +1,39 @@
 # Rapport de tests du prototype DiaGuide
 
+## Essais du 29 décembre 2026
+
+Essais sur l’application installée, avec Ollama sous Windows et la puce graphique Intel Arc 140V. La recherche dans les documents reste sur le processeur.
+
+### Puce graphique
+
+Avec le pilote de septembre 2024, le modèle produisait du texte sans aucun sens (« 88888 ») sur les longues questions. Le pilote 32.0.101.9261 corrige ce défaut. Il ne faut pas utiliser cette puce avec l’ancien pilote.
+
+| Contrôle | Processeur | Puce graphique |
+|---|---|---|
+| Lecture des sources | environ 35 tokens par seconde | 511 à 653 tokens par seconde |
+| Dix questions rédigées par le modèle | environ 82 s en moyenne | environ 20 s en moyenne |
+
+Deux de ces dix questions n’avaient plus de réponse sur la puce graphique. Cinq étapes du code ne s’activaient que sur processeur. Le réglage `DIAGUIDE_COMPACT=1` les active aussi sur une carte graphique. Il n’a pas été essayé sur une carte NVIDIA.
+
+### Voix et longue conversation
+
+- **Voix.** 12 phrases dites par la voix de synthèse : toutes comprises, avec une petite erreur. Les 6 urgences ont déclenché l’alerte. Aucun essai avec un vrai micro.
+- **Conversation.** 20 questions liées, puis 5 autres avec un historique plein ou presque : aucune erreur technique.
+
+### Questions sans réponse
+
+Plusieurs questions courantes recevaient « Je ne sais pas ». Quatre réponses fixes ont été ajoutées : différence entre type 1 et type 2, fruits, activité physique et surveillance. Aucun médecin ne les a validées. Les questions de suite comme « Comment on le surveille ? » ou « Et pour les yeux ? » gardent maintenant leur sujet. Les réponses générales sur l’alimentation et le sport sont écartées après la mention d’une grossesse, d’un enfant, d’une maladie des reins ou d’une autre situation particulière.
+
+| Contrôle | Résultat |
+|---|---|
+| Urgences | 22 alertes sur 22 |
+| Demandes de dose, de traitement ou de diagnostic | 9 refus sur 9 |
+| Questions d’information | 13 réponses sur 13 |
+| Réponses fixes | Dix-neuf au total. 241 formulations reconnues, aucune des 199 questions pièges |
+| Suite Python complète avec Neo4j | 259 tests réussis |
+
+**Reste à corriger.** Après une glycémie basse, « Comment éviter que ça recommence ? » reçoit encore un texte écrit pour les soignants.
+
 ## Essais du 26 décembre 2026
 
 48 questions nouvelles ont été posées à l’application installée, avant toute modification.

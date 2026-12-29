@@ -4,6 +4,7 @@ services:
     environment:
       LLM_NUM_GPU: "-1"
       EMBED_NUM_GPU: "-1"
+      DIAGUIDE_COMPACT: "1"  # same exact-quote steps as on the CPU
   ollama:
     deploy:
       resources:
