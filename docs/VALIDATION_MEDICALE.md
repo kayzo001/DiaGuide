@@ -6,7 +6,7 @@ Une première [vérification par les sources](VERIFICATION_SOURCES.md) a été f
 
 ## Documents à remettre au médecin
 
-- [dossier_medecin.docx](dossier_medecin.docx) : alertes, messages, résumés et réponses fixes à valider, modifier ou refuser. Commencer par les points 1.1, 1.12 à 1.18, 2.7 à 2.10 et 3.6 à 3.34.
+- [dossier_medecin.docx](dossier_medecin.docx) : alertes, messages, résumés et réponses fixes à valider, modifier ou refuser. Commencer par les points 1.1, 1.12 à 1.18, 2.7 à 2.10 et 3.6 à 3.35.
 - [relecture_references_fr.xlsx](relecture_references_fr.xlsx) : 20 réponses de référence en français, utilisées pour noter l’application.
 
 Les réponses fixes sont déjà affichées dans le prototype. Elles ne sont pas validées.

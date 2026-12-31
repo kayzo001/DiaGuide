@@ -1,4 +1,4 @@
-"""Prepared answers to twenty-eight questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to twenty-nine questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -486,8 +486,8 @@ ANSWERS = {
         ("C’est élevé. Pour la plupart des personnes diabétiques, la glycémie est trop haute au-dessus de 180 mg/dL (1,8 g/L)",
          "This is high. For most people with diabetes, blood glucose is too high above 180 mg/dL",
          (("NIDDK_MANAGING", "For most people with diabetes, the blood glucose level is too high when it is above 180 mg/dL."),)),
-        ("Mesurez de nouveau votre glycémie. Une seule mesure ne suffit pas pour conclure. Si elle continue à monter ou reste élevée, appelez votre médecin. Ne changez pas vos doses seul.",
-         "Check your blood glucose again. One reading is not enough to draw a conclusion. If it keeps rising or stays high, call your doctor. Do not change your doses on your own.", ()),
+        ("Mesurez de nouveau votre glycémie. Une seule mesure ne suffit pas pour conclure. Si elle continue à monter ou reste élevée, appelez votre médecin. Ne changez pas vos doses seul. Si vous n’avez pas de diabète connu, montrez ce résultat à votre médecin.",
+         "Check your blood glucose again. One reading is not enough to draw a conclusion. If it keeps rising or stays high, call your doctor. Do not change your doses on your own. If you do not have known diabetes, show this result to your doctor.", ()),
         ("Si cela arrive souvent, parlez-en à votre médecin. Il faudra peut-être adapter vos repas, votre activité physique ou votre traitement",
          "If it happens often, tell your doctor. Your meals, physical activity or medicines may need to change",
          (("NIDDK_MANAGING", "Talk with your health care team if you often have high blood glucose levels."),
@@ -497,6 +497,17 @@ ANSWERS = {
          (("NIDDK_MANAGING", "Diabetic ketoacidosis is a medical emergency that needs to be treated right away."),
           ("NIDDK_MANAGING", "having trouble breathing"), ("NIDDK_MANAGING", "having fruity-smelling breath"))),
         ("Si un de ces signes apparaît, appelez le 141 ou le 15.", "If one of these signs appears, call 141 or 15 in Morocco.", ())),
+    "reading_usual": (
+        ("Tout dépend du moment de la mesure. Objectifs habituels de beaucoup de personnes diabétiques : 80 à 130 mg/dL (0,8 à 1,3 g/L) avant un repas, et moins de 180 mg/dL (1,8 g/L) environ 2 heures après le début du repas",
+         "It depends on when you measured. Usual goals for many people with diabetes: 80 to 130 mg/dL before a meal, and less than 180 mg/dL about 2 hours after a meal starts",
+         (("NIDDK_MANAGING", "Before a meal: 80 to 130 mg/dL"), ("NIDDK_MANAGING", "About 2 hours after a meal starts: less than 180 mg/dL"))),
+        ("Votre objectif peut être différent selon votre âge et vos autres problèmes de santé",
+         "Your own goal may be different depending on your age and other health problems",
+         (("NIDDK_MANAGING", "Your blood glucose goals may also be different if you have other health problems"),)),
+        ("Si vous n’avez pas de diabète connu : à jeun, une valeur normale est de 99 mg/dL (0,99 g/L) ou moins. Si votre valeur à jeun est plus haute, montrez-la à votre médecin",
+         "If you do not have known diabetes: when fasting, a normal value is 99 mg/dL or below. If your fasting value is higher, show it to your doctor",
+         (("NIDDK_TESTS_EN", "|Normal|below<br>5.7%|99 mg/dL or<br>below|"),)),
+        ("Une seule mesure ne suffit pas pour conclure.", "One reading is not enough to draw a conclusion.", ())),
     "a1c_seven": (
         ("L’HbA1c indique votre glycémie moyenne des 3 derniers mois. Plus le chiffre est haut, plus la glycémie a été élevée",
          "HbA1c shows your average blood glucose over the past 3 months. The higher the number, the higher your blood glucose has been",
@@ -611,12 +622,22 @@ ANSWERS = {
 }
 
 _MEAL = {lang: _QUESTIONS["after_meal_180"][lang][0][1] for lang in ("fr", "en")}
+# A reading alone, or before a meal. Any symptom, person or treatment is an unknown word.
+_READING = {"fr": "si que faire dois etait jeun avant repas matin soir ce maintenant aujourd hui taux sang trop bien bon bonne eleve elevee haut haute grave signifie veut dire cela ca "
+                  + _NORMAL["fr"],
+            "en": "if should was fasting before meal eating morning evening now today level reading too good ok bad high mean means " + _NORMAL["en"]}
 _QUESTIONS.update({
     "after_meal_high": {
         "fr": ((r"\babove180\b", _MEAL["fr"]),
                "glycemie sucre taux deux 2 2h heures trop eleve elevee haut haute grave fete sans autre autres aucun symptome symptomes que faire dois " + _NORMAL["fr"]),
         "en": ((r"\babove180\b", _MEAL["en"]),
                "blood sugar glucose level two 2 hours too high have bad big no other without symptoms should " + _NORMAL["en"])},
+    "reading_high": {
+        "fr": ((r"\babove180\b", r"\b(?:glycemie|sucre|glucose)\b"), _READING["fr"]),
+        "en": ((r"\babove180\b", r"\b(?:blood sugar|blood glucose|sugar|glucose|glycemia)\b"), _READING["en"])},
+    "reading_usual": {
+        "fr": ((r"\b(?:range80|180)\b", r"\b(?:glycemie|sucre|glucose)\b"), _READING["fr"]),
+        "en": ((r"\b(?:range80|180)\b", r"\b(?:blood sugar|blood glucose|sugar|glucose|glycemia)\b"), _READING["en"])},
     "a1c_seven": {
         "fr": ((r"\b(?:hba1c|hb a1c|a1c|hemoglobine glyquee)\b", r"\b7(?: 0)?\b(?! \d)"),
                "veut dire signifie bien bon bonne trop eleve elevee haut haute grave pour cent resultat " + _NORMAL["fr"]),
@@ -666,13 +687,15 @@ def _text(question):
     # 180 mg/dL and 1.8 g/L are the same value. Any other unit stays an unknown word.
     q = re.sub(r"(?<![\d.,])(?:180(?: ?mg ?/ ?dl)?|1[.,]80?(?: ?g ?/ ?l)?)(?![\d/]|[.,]\d)", " 180 ", q)
     # From 181 to 299 mg/dL, or the same in g/L with its unit: 2.6 alone could be a very low value in mmol/L.
-    q = re.sub(r"(?<![\d.,])(?:(?:18[1-9]|19\d|2\d\d)(?: ?mg ?/ ?dl)?|(?:1[.,](?:8[1-9]|9\d?)|2[.,]\d\d?) ?g ?/ ?l)(?![\d/]|[.,]\d)", " above180 ", q)
+    q = re.sub(r"(?<![\d.,])(?:(?:18[1-9]|19\d|2\d\d)(?: ?mg ?/ ?dl)?|(?:1[.,](?:8[1-9]|9\d?)|2(?:[.,]\d\d?)?) ?g ?/ ?l)(?![\d/]|[.,]\d)", " above180 ", q)
+    # From 80 to 179 mg/dL. Lower values are left to the low glucose rules.
+    q = re.sub(r"(?<![\d.,])(?:(?:[89]\d|1[0-7]\d)(?: ?mg ?/ ?dl)?|(?:0?[.,][89]\d?|1(?:[.,][0-7]\d?)?) ?g ?/ ?l)(?![\d/]|[.,]\d)", " range80 ", q)
     return " ".join(re.findall(r"[a-z0-9]+", q))
 
 
 def topic(question, lang):
     q = _text(question)
-    if _REVERSED.search(q) or _KIDNEY_DISEASE.search(q) or _FELT.search(q) or _TAKING.search(q):
+    if (_REVERSED.search(q) and not re.search(r"\b(?:above180|range80)\b", q)) or _KIDNEY_DISEASE.search(q) or _FELT.search(q) or _TAKING.search(q):
         return None
     for key, forms in _QUESTIONS.items():
         ideas, extra = forms.get(lang, ((r"(?!)",), ""))
@@ -717,3 +740,6 @@ def assemble(question, lang, by_id):
         text = french if lang == "fr" else english
         lines.append(f"{text} {''.join(cited)}." if cited else text)
     return passages, "\n".join(filter(None, [_brand_line(question, lang), *lines])), quotes
+
+# Same advice whenever the high value was measured.
+ANSWERS["reading_high"] = ANSWERS["after_meal_high"]

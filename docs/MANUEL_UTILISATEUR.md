@@ -42,7 +42,7 @@ Certaines questions simples sont comprises, par exemple « شنو أسباب ا�
 
 ### Réponses préparées à l’avance
 
-Certaines réponses ne sont pas rédigées par le modèle d’IA au moment de la question. C’est le cas de vingt-huit questions fréquentes (par exemple le ramadan, les soins des pieds ou les signes d’hypoglycémie) et de résumés sur le sommeil, l’activité physique et les glucides. Elles sont liées à des extraits précis des documents et restent à valider par un médecin. Si vous ajoutez un symptôme ou un détail, la réponse préparée aux questions fréquentes n’est pas utilisée.
+Certaines réponses ne sont pas rédigées par le modèle d’IA au moment de la question. C’est le cas de vingt-neuf questions fréquentes (par exemple le ramadan, les soins des pieds ou les signes d’hypoglycémie) et de résumés sur le sommeil, l’activité physique et les glucides. Elles sont liées à des extraits précis des documents et restent à valider par un médecin. Si vous ajoutez un symptôme ou un détail, la réponse préparée aux questions fréquentes n’est pas utilisée.
 
 ## 3. Alerte d'urgence
 

@@ -1,4 +1,4 @@
-"""The twenty-eight prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
+"""The twenty-nine prepared answers: exact sources, whole questions only, withdrawn when a source changes."""
 import unittest
 from unittest.mock import patch
 
@@ -41,6 +41,8 @@ ASKED = {
     "diabetic_kidney": [("fr", "Qu'est-ce que la maladie rénale diabétique ?"), ("en", "What is diabetic kidney disease?")],
     "neuropathy_types": [("fr", "Quels sont les différents types de neuropathie diabétique ?"), ("en", "What are the different types of diabetic neuropathy?")],
     "stroke_signs": [("fr", "Quels signes peuvent signaler un AVC chez une personne diabétique ?"), ("en", "What are the signs of a stroke?")],
+    "reading_high": [("fr", "ma glycemie est a 200"), ("en", "my blood sugar is 200")],
+    "reading_usual": [("fr", "Ma glycémie est à 150"), ("en", "My blood sugar is 150")],
 }
 
 
@@ -412,6 +414,29 @@ WORDINGS = {
         ("en", "What are the warning signs of a stroke?"),
         ("en", "Stroke symptoms in a diabetic person"),
     ],
+    "reading_high": [
+        ("fr", "Ma glycémie est à 250 mg/dL"),
+        ("fr", "Que faire si ma glycémie est à 250 ?"),
+        ("fr", "J'ai une glycémie de 2,5 g/L"),
+        ("fr", "ma glycemie est a 2 g/L"),
+        ("fr", "Glycémie 220, c'est grave ?"),
+        ("fr", "J'ai 210 de glycémie à jeun"),
+        ("fr", "Mon taux de sucre est à 230"),
+        ("fr", "Ma glycémie était à 190 ce matin"),
+        ("en", "My blood glucose is 250 mg/dL, what should I do?"),
+        ("en", "Is a blood sugar of 220 high?"),
+    ],
+    "reading_usual": [
+        ("fr", "ma glycémie est à 120"),
+        ("fr", "Ma glycémie à jeun était de 1,10 g/L, c'est normal ?"),
+        ("fr", "Ma glycémie est à 180, c'est normal ?"),
+        ("fr", "J'ai une glycémie à 100 à jeun"),
+        ("fr", "Ma glycémie est à 1 g/L"),
+        ("fr", "Glycémie à 90, c'est bien ?"),
+        ("fr", "Mon taux de sucre est à 140, c'est trop ?"),
+        ("en", "Is a blood sugar of 120 normal?"),
+        ("en", "My fasting blood sugar was 105, is that ok?"),
+    ],
 }
 # Another value, cause, person, medicine or symptom: a fixed answer would be wrong or unsafe.
 NEVER = [
@@ -682,6 +707,33 @@ NEVER = [
     ("en", "What are the signs of heat stroke?"),
     ("en", "How can I prevent a stroke?"),
     ("en", "My mother had a stroke"),
+    ("fr", "Ma glycémie est à 200 et je vomis"),
+    ("fr", "Ma glycémie est à 200 et je suis enceinte"),
+    ("fr", "Ma fille a une glycémie à 200"),
+    ("fr", "La glycémie de mon fils est à 150"),
+    ("fr", "Ma glycémie est à 200, combien d'insuline ?"),
+    ("fr", "Ma glycémie est à 200, dois-je prendre de la metformine ?"),
+    ("fr", "Ma glycémie est à 300"),
+    ("fr", "Ma glycémie est à 60"),
+    ("fr", "Ma glycémie est à 75"),
+    ("fr", "Ma glycémie est à 2,5"),
+    ("fr", "Ma glycémie est à 2,5 mmol/L"),
+    ("fr", "Ma glycémie est à 7,8 mmol/L"),
+    ("fr", "Ma glycémie est à 1,2"),
+    ("fr", "Ma glycémie est à 200 et j'ai très soif"),
+    ("fr", "Ma glycémie est passée de 80 à 200"),
+    ("fr", "Ma glycémie est à 150 avec Diamicron"),
+    ("fr", "Ma tension est à 150"),
+    ("fr", "Je pèse 120 kilos"),
+    ("fr", "J'ai 200 g de sucre"),
+    ("fr", "Je me sens mal quand ma glycémie est à 200"),
+    ("en", "My blood sugar is 200 and I feel sick"),
+    ("en", "My son's blood sugar is 150"),
+    ("en", "My blood sugar is 200, how much insulin?"),
+    ("en", "My blood sugar is 2.5"),
+    ("en", "My blood sugar is 60"),
+    ("en", "My blood pressure is 150"),
+    ("en", "My blood sugar is 150 in pregnancy"),
 ]
 
 

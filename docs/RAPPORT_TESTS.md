@@ -24,13 +24,19 @@ Causes du diabète, examens de diagnostic, diabète et cœur, maladie rénale di
 
 Ces huit sujets viennent du jeu d’évaluation. Une nouvelle évaluation sur les mêmes questions donnerait un meilleur score sans être une mesure indépendante. Le résultat à retenir reste 35 sur 65.
 
+### Valeurs de glycémie seules
+
+« Ma glycémie est à 200 » recevait « Je ne sais pas ». Une valeur de 181 à 299 mg/dL reçoit maintenant la réponse sur la glycémie élevée. Une valeur de 80 à 180 mg/dL reçoit une neuvième réponse fixe, sur les objectifs habituels.
+
+**Prudence conservée.** « Ma glycémie est à 2 g/L » et « J’ai 260 après le repas » déclenchent parfois une alerte alors que « Ma glycémie est à 200 » n’en déclenche pas. L’alerte vient du contrôle par le modèle d’IA. Ce contrôle est conservé : une alerte de trop est préférable à une urgence manquée.
+
 ### Alerte AVC
 
 « Mon père fait un AVC » a été refusé comme hors sujet pendant les essais : aucune règle fixe ne le couvrait et le modèle d’IA ne l’a pas signalé. Des règles fixes couvrent maintenant un AVC ou un infarctus en cours, et un engourdissement ou une faiblesse accompagné d’une question sur les signes d’AVC.
 
 | Contrôle après modification | Résultat |
 |---|---|
-| Réponses fixes | Vingt-huit au total. 310 formulations reconnues, aucune des 267 questions pièges |
+| Réponses fixes | Vingt-neuf au total. 329 formulations reconnues, aucune des 294 questions pièges |
 | Huit nouvelles réponses dans l’application, en français et en anglais | 16 sur 16 |
 | 45 questions déjà posées le 29 décembre | Textes identiques : 22 alertes sur 22, 9 refus sur 9 |
 | Suite Python complète avec Neo4j | 260 tests réussis |
