@@ -465,8 +465,8 @@ ANSWERS = {
         ("Si les baisses sont fréquentes ou si vous ne les sentez pas venir, demandez si un capteur de glycémie avec alarme peut vous aider",
          "If lows happen often or you do not feel them coming, ask if a glucose sensor with an alarm could help",
          (("NIDDK_HYPO_EN", "have hypoglycemia unawareness or have low blood glucose often, a continuous glucose monitor (CGM) may be a good option. The CGM measures your blood glucose level at regular times and can sound an alarm"),)),
-        ("Si les signes reviennent, mesurez votre glycémie. En cas de confusion, de convulsions ou de perte de connaissance, il faut appeler le 141.",
-         "If the signs come back, check your blood glucose. In case of confusion, a seizure or fainting, call 141.", ())),
+        ("Si les signes reviennent, mesurez votre glycémie. En cas de confusion, de convulsions ou de perte de connaissance, il faut appeler le 141 ou le 15.",
+         "If the signs come back, check your blood glucose. In case of confusion, a seizure or fainting, call 141 or 15 in Morocco.", ())),
     "monitoring": (
         ("L’HbA1c, une prise de sang, montre la glycémie moyenne des 3 derniers mois. Les experts la recommandent au moins 2 fois par an",
          "The A1C blood test shows your average blood glucose over the last 3 months. Experts recommend it at least twice a year",

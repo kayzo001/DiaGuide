@@ -34,7 +34,7 @@ Le 26 décembre 2026, l'équipe a comparé les parties 1 à 4 du [dossier médec
 | 2.1 à 2.4, 2.8, 2.9 Aider une personne inconsciente | Soutenu : [NHS, position latérale](https://www.nhs.uk/conditions/first-aid/recovery-position/) |
 | 2.5, 2.6 Refus | Conformes au cahier des charges |
 | 2.7 « Ne conduisez pas » | Soutenu en hypoglycémie par la [NHTSA](https://www.nhtsa.gov/node/3326). « Déverrouillez votre porte » reste sans source |
-| Numéros 141 et 15 | 141 confirmé par un [article sur Allô SAMU](https://medias24.com/2020/03/15/coronavirus-le-ministere-de-la-sante-lance-un-nouveau-service-allo-samu-141/) de 2020. D'autres sites donnent le 150. Aucune page du ministère trouvée |
+| Numéros 141 et 15 | Vérifiés le 31 décembre 2026. 141 : numéro à appeler en premier pour une urgence médicale, selon un [dépliant de 2016 sur le site du ministère de la Santé](https://www.sante.gov.ma/Documents/2016/11/D%C3%A9pliant%20Sanitaire%20COP22_fr%202V.pdf), et numéro national activé selon [Le Matin](https://lematin.ma/nation/urgences-medicales-lancement-de-la-mise-a-niveau-du-samu/337434) (mars 2026). 15 : « SAMU et pompiers » sur la [page des urgences du ministère](https://www.sante.gov.ma/urgences/Pages/default.aspx), non datée. Le 150 est le numéro des pompiers dans le dépliant. Le fonctionnement du 141 dans toutes les régions n'est pas confirmé |
 
 ## Textes d'information (partie 3)
 
