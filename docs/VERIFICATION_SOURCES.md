@@ -58,6 +58,29 @@ Elles ne sont pas montrées aux patients et n'ont pas été modifiées, pour gar
 | 4.8 | **À adapter** : les guides marocain et français citent l'âge, le poids et les antécédents |
 | 4.9 | Consigne correcte. Même réserve pour les numéros |
 
+## Documents et comparaisons de l'espace médical
+
+Contrôle fait le 31 décembre 2026 par l'équipe, avec l'aide d'une IA. **Ce n'est pas un avis médical** : aucune décision n'a été enregistrée.
+
+**Documents.** Les 36 documents et leurs 1 051 passages sont présents dans l'index. Le lien de 35 documents s'ouvre. Le site du CDC refuse les contrôles automatiques : son lien reste à ouvrir à la main. Les textes actuels des sites n'ont pas été comparés aux textes enregistrés.
+
+**Comparaisons.** Les 44 citations des 22 comparaisons sont identiques au texte des documents.
+
+| Résultat | Nombre | Sujets |
+|---|---:|---|
+| Différence réelle | 7 | Voir le tableau suivant |
+| Petite différence | 3 | Objectif d'HbA1c « < 7 % » ou « ≤ 7 % » (2), statines « plus de 40 ans » ou « 40 ans et plus » (1) |
+| Compatibles | 12 | Reins, pieds, insuline dans le type 1, iSGLT2, sulfamides, glibenclamide et autres |
+
+| Sujet | Ce que disent les sources |
+|---|---|
+| Examen des yeux (2) | Chaque année (guide marocain de 2013, NIDDK) ou tous les deux ans (OMS). Le NIDDK et l'OMS prévoient des exceptions |
+| Fréquence de l'HbA1c (2) | Tous les trois mois (guide marocain) ou environ deux fois par an au moins, plus souvent si besoin (ADA, NIDDK) |
+| Metformine et reins (1) | Adaptation entre 30 et 50 mL/min (guide marocain) ou sous 45 (ADA). Les deux l'excluent sous 30 |
+| Metformine en premier traitement (2) | Recommandée (HAS, OMS) ou « historiquement » en premier (ADA) |
+
+Ces différences viennent des sources. Un médecin doit dire quelle recommandation suivre au Maroc.
+
 ## Ce qui n'a pas été vérifié
 
 Les **223 liens médicaux** de la partie 5 n'ont pas été examinés. Ils restent désactivés. Aucun avis n'a été enregistré dans l'espace médical, car il est réservé à un médecin.
