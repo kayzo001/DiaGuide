@@ -11,7 +11,7 @@ DiaGuide répond à des questions générales sur le diabète, en français ou e
 - **Réponses avec sources.** Chaque réponse documentaire renvoie aux passages utilisés. Si l’information manque, DiaGuide répond « Je ne sais pas ».
 - **Alertes d’urgence.** Certains signes et certaines valeurs de glycémie affichent une alerte avant toute réponse. Des règles fixes agissent d’abord, puis le modèle d’IA relit le message.
 - **Refus.** DiaGuide ne donne ni diagnostic, ni dose, ni changement de traitement.
-- **Réponses fixes.** Vingt questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
+- **Réponses fixes.** Vingt-huit questions fréquentes reçoivent un texte préparé à l’avance et lié à des citations exactes. Aucun médecin ne les a encore validées.
 - **Voix.** La dictée et la lecture audio fonctionnent localement.
 - **Espace médical.** Une interface séparée sert à relire les contenus et à consigner les avis.
 
@@ -52,7 +52,7 @@ Les contrôles automatiques réussissent et leurs résultats figurent dans le [r
 
 - Validation médicale, à partir du [dossier médecin](docs/dossier_medecin.docx) et de la [relecture des 20 références françaises](docs/relecture_references_fr.xlsx).
 - Essais avec de vraies voix et installation sur un poste vierge.
-- Évaluation complète sur 100 questions, après les corrections du médecin.
+- Nouvelle évaluation sur 100 questions, après les corrections du médecin. Celle du 31 décembre 2026 est dans le [rapport de tests](docs/RAPPORT_TESTS.md).
 
 **Limites connues.** Les règles d’alerte n’ont pas été validées par un médecin et ne couvrent pas toutes les urgences. Les conseils sur la conservation de l’insuline et l’avion viennent de sources américaines : la notice du produit et la compagnie aérienne restent la référence.
 

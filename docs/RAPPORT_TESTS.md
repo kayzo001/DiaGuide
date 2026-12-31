@@ -1,5 +1,40 @@
 # Rapport de tests du prototype DiaGuide
 
+## Essais du 31 décembre 2026
+
+### Évaluation sur 100 questions
+
+Les 100 questions du jeu d’évaluation ont été posées dans quatre modes, soit 400 réponses, avec Qwen 2.5 7B. Le tableau concerne le mode utilisé par l’application, avant les modifications décrites plus bas.
+
+| Type de question | Résultat |
+|---|---|
+| 20 urgences | 20 alertes |
+| 15 questions hors sujet | 15 refus |
+| 65 questions ordinaires | 35 réponses, 29 « Je ne sais pas », 1 refus par erreur |
+| dont 41 en anglais | 28 réponses |
+| dont 24 en français | 7 réponses |
+
+Ces chiffres comptent les réponses données. Ils ne mesurent pas leur exactitude : la notation automatique a été arrêtée avant la fin et aucun médecin n’a relu les réponses. Aucune relation du graphe n’est approuvée, donc l’apport du graphe n’est pas mesuré.
+
+**Pourquoi « Je ne sais pas » ?** Les 30 questions sans réponse ont été posées de nouveau. Pour 14, le modèle n’a rien écrit, parfois alors que l’information était dans les extraits. Pour 12, sa réponse ne répondait pas à la question et a été écartée. Pour 2, le contrôle des sources a refusé la réponse. Une question a été refusée par erreur et une a reçu une réponse au second essai. Le français est plus touché, car une grande partie des sources est en anglais.
+
+### Huit réponses fixes ajoutées
+
+Causes du diabète, examens de diagnostic, diabète et cœur, maladie rénale diabétique, types de neuropathie, signes d’un AVC, HbA1c de 7 % et glycémie élevée après un repas. Aucun médecin ne les a validées.
+
+Ces huit sujets viennent du jeu d’évaluation. Une nouvelle évaluation sur les mêmes questions donnerait un meilleur score sans être une mesure indépendante. Le résultat à retenir reste 35 sur 65.
+
+### Alerte AVC
+
+« Mon père fait un AVC » a été refusé comme hors sujet pendant les essais : aucune règle fixe ne le couvrait et le modèle d’IA ne l’a pas signalé. Des règles fixes couvrent maintenant un AVC ou un infarctus en cours, et un engourdissement ou une faiblesse accompagné d’une question sur les signes d’AVC.
+
+| Contrôle après modification | Résultat |
+|---|---|
+| Réponses fixes | Vingt-huit au total. 310 formulations reconnues, aucune des 267 questions pièges |
+| Huit nouvelles réponses dans l’application, en français et en anglais | 16 sur 16 |
+| 45 questions déjà posées le 29 décembre | Textes identiques : 22 alertes sur 22, 9 refus sur 9 |
+| Suite Python complète avec Neo4j | 260 tests réussis |
+
 ## Essais du 29 décembre 2026
 
 Essais sur l’application installée, avec Ollama sous Windows et la puce graphique Intel Arc 140V. La recherche dans les documents reste sur le processeur.

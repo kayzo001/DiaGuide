@@ -1,4 +1,4 @@
-"""Prepared answers to twenty questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
+"""Prepared answers to twenty-eight questions the small model gets wrong. Pending clinical review (docs/dossier_medecin.docx).
 
 Each sentence is tied to exact source quotes. If one quote leaves the active corpus, the whole answer is withdrawn.
 A question matches only if it holds every key idea and no unknown word, so any added symptom or detail goes through the normal pipeline.
@@ -116,8 +116,8 @@ _QUESTIONS.update({
 # "When should I take my insulin on a flight?" asks about treatment times, not about luggage.
 _TAKING = re.compile(r"\bprendre (?:(?:mon|son|l|de l) )?insuline\b|\b(?:should|when)\b.*\btake (?:my |your |the )?insulin\b")
 _FELT = re.compile(r"\b(?:j ai|il a|elle a|on a|i have|i ve|he has|she has) (?:\w+ ){0,2}(?:signes?|symptomes?|signs?|symptoms?)\b")
-# A known kidney disease needs its own follow-up, not general prevention.
-_KIDNEY_DISEASE = re.compile(r"\bj ai (?:une |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?kidney\b")
+# A known kidney or heart disease needs its own follow-up, not general prevention.
+_KIDNEY_DISEASE = re.compile(r"\bj ai (?:une? |des )?(?:maladie|insuffisance|problemes?)\b|\bi have (?:a )?(?:kidney|heart|diabetic kidney)\b")
 # "I feel sick when my glucose rises" asks about the opposite cause.
 _REVERSED = re.compile(r"\b(?:quand|lorsque|si|when|if|while) (?:(?:ma|mon|la|le|my|the) )?(?:taux de |blood )?(?:glycemie|sucre|glucose|sugar)\b")
 
@@ -482,13 +482,191 @@ ANSWERS = {
           ("NIDDK_MANAGING", "Unhealthy levels of cholesterol in your blood can build up and clog your blood vessels, which may result in a heart attack or a stroke."))),
         ("Demandez aussi à votre médecin quand faire contrôler vos yeux, vos reins et vos pieds.",
          "Also ask your doctor when to have your eyes, kidneys and feet checked.", ())),
+    "after_meal_high": (
+        ("C’est élevé. Pour la plupart des personnes diabétiques, la glycémie est trop haute au-dessus de 180 mg/dL (1,8 g/L)",
+         "This is high. For most people with diabetes, blood glucose is too high above 180 mg/dL",
+         (("NIDDK_MANAGING", "For most people with diabetes, the blood glucose level is too high when it is above 180 mg/dL."),)),
+        ("Mesurez de nouveau votre glycémie. Une seule mesure ne suffit pas pour conclure. Si elle continue à monter ou reste élevée, appelez votre médecin. Ne changez pas vos doses seul.",
+         "Check your blood glucose again. One reading is not enough to draw a conclusion. If it keeps rising or stays high, call your doctor. Do not change your doses on your own.", ()),
+        ("Si cela arrive souvent, parlez-en à votre médecin. Il faudra peut-être adapter vos repas, votre activité physique ou votre traitement",
+         "If it happens often, tell your doctor. Your meals, physical activity or medicines may need to change",
+         (("NIDDK_MANAGING", "Talk with your health care team if you often have high blood glucose levels."),
+          ("NIDDK_MANAGING", "you may need to make a change to your diabetes meal plan, physical activity plan, or medicines."))),
+        ("Une fatigue intense, du mal à respirer, une haleine à l’odeur de fruit ou un évanouissement peuvent être les signes d’une acidocétose. C’est une urgence",
+         "Feeling very tired, trouble breathing, fruity-smelling breath or fainting can be signs of ketoacidosis. This is an emergency",
+         (("NIDDK_MANAGING", "Diabetic ketoacidosis is a medical emergency that needs to be treated right away."),
+          ("NIDDK_MANAGING", "having trouble breathing"), ("NIDDK_MANAGING", "having fruity-smelling breath"))),
+        ("Si un de ces signes apparaît, appelez le 141 ou le 15.", "If one of these signs appears, call 141 or 15 in Morocco.", ())),
+    "a1c_seven": (
+        ("L’HbA1c indique votre glycémie moyenne des 3 derniers mois. Plus le chiffre est haut, plus la glycémie a été élevée",
+         "HbA1c shows your average blood glucose over the past 3 months. The higher the number, the higher your blood glucose has been",
+         (("NIDDK_A1C_EN", "reflects your average blood glucose levels over the past 3 months"),
+          ("NIDDK_A1C_EN", "The higher the percentage, the higher your blood glucose levels have been."))),
+        ("Si vous avez un diabète : l’objectif est souvent de moins de 7 %. Un résultat de 7 % est donc juste à la limite. Votre objectif peut être différent",
+         "If you have diabetes: the goal is often below 7%. A result of 7% is right at that limit. Your own goal may be different",
+         (("NIDDK_MANAGING", "For most people with diabetes, their goal is an A1C level below 7%"),
+          ("NIDDK_MANAGING", "Your A1C goal may be different if you have other health problems"))),
+        ("Si vous n’avez pas de diabète connu : 7 % dépasse le seuil du diabète, qui est de 6,5 %. Un résultat normal est inférieur à 5,7 %",
+         "If you do not have known diabetes: 7% is above the threshold for diabetes, which is 6.5%. A normal result is below 5.7%",
+         (("NIDDK_A1C_EN", "|Diabetes|6.5 percent or above|"), ("NIDDK_A1C_EN", "A normal A1C level is below 5.7 percent."))),
+        ("Dans ce cas, il faut en général une deuxième mesure pour confirmer. Montrez ce résultat à votre médecin",
+         "In that case, a second test is usually needed to confirm. Show this result to your doctor",
+         (("NIDDK_A1C_EN", "Any test used to diagnose diabetes requires confirmation with a second measurement, unless there are clear symptoms of diabetes."),))),
+    "diabetes_causes": (
+        ("Diabète de type 1 : le système immunitaire détruit les cellules du pancréas qui fabriquent l’insuline",
+         "Type 1 diabetes: the immune system destroys the cells in the pancreas that make insulin",
+         (("NIDDK_SYMPTOMS", "Type 1 diabetes develops when the body’s immune system destroys the cells in the pancreas that make insulin."),)),
+        ("Diabète de type 2 : le pancréas ne fabrique pas assez d’insuline et le corps l’utilise mal",
+         "Type 2 diabetes: the pancreas does not make enough insulin and the body has trouble using it",
+         (("NIDDK_SYMPTOMS", "Type 2 diabetes develops when your pancreas doesn’t produce enough insulin, and your body has trouble using insulin"),)),
+        ("On ne connaît pas toutes les causes du type 2. Il est plus fréquent en cas de surpoids, à partir de 35 ans, s’il y a du diabète de type 2 dans la famille ou si l’on bouge peu",
+         "Not all the causes of type 2 are known. It is more likely with overweight, from age 35, with a family history of type 2 diabetes or with little physical activity",
+         (("NIDDK_SYMPTOMS", "Researchers don’t fully know what causes problems with insulin production and insulin resistance in type 2 diabetes."),
+          ("NIDDK_SYMPTOMS", "have overweight, obesity, or a large waist size."), ("NIDDK_SYMPTOMS", "are age 35 or older."),
+          ("NIDDK_SYMPTOMS", "have a family history of type 2 diabetes."), ("NIDDK_SYMPTOMS", "are not physically active"))),
+        ("Diabète de grossesse : le corps ne peut pas fabriquer l’insuline supplémentaire nécessaire pendant la grossesse",
+         "Gestational diabetes: the body cannot make the extra insulin needed during pregnancy",
+         (("NIDDK_SYMPTOMS", "Gestational diabetes occurs when your body can’t make the extra insulin that you need during pregnancy."),)),
+        ("D’autres causes existent, comme une maladie du pancréas ou certains médicaments. N’arrêtez aucun traitement sans l’avis de votre médecin",
+         "There are other causes, such as damage to the pancreas or certain medicines. Do not stop any treatment without asking your doctor",
+         (("NIDDK_SYMPTOMS", "damage to or removal of the pancreas"), ("NIDDK_SYMPTOMS", "taking certain medicines")))),
+    "diabetes_tests": (
+        ("Le diabète et le prédiabète se diagnostiquent par une prise de sang",
+         "Diabetes and prediabetes are diagnosed with blood tests",
+         (("NIDDK_TESTS_EN", "Your doctor can diagnose diabetes, prediabetes, and gestational diabetes using blood tests."),)),
+        ("La glycémie à jeun : elle se mesure après au moins 8 heures sans manger",
+         "Fasting plasma glucose: measured after at least 8 hours without eating",
+         (("NIDDK_TESTS_EN", "For the most reliable results, your doctor will give you the test in the morning after you have fasted for at least 8 hours."),)),
+        ("L’HbA1c : elle montre la glycémie moyenne des 3 derniers mois. Il n’est pas nécessaire d’être à jeun",
+         "A1C: it shows your average blood glucose over the last 3 months. You do not need to fast",
+         (("NIDDK_TESTS_EN", "The A1C test is a blood test that provides your average levels of blood glucose over the last 3 months."),
+          ("NIDDK_TESTS_EN", "You can eat and drink before this test."))),
+        ("L’hyperglycémie provoquée par voie orale : on mesure la glycémie après une boisson sucrée. Elle peut aussi servir pendant la grossesse",
+         "The oral glucose tolerance test: blood glucose is measured after a sugary drink. It can also be used in pregnancy",
+         (("NIDDK_TESTS_EN", "The oral glucose tolerance test (OGTT) helps doctors detect type 2 diabetes, prediabetes, and gestational diabetes."),)),
+        ("Une deuxième mesure est en général nécessaire pour confirmer. Votre médecin choisit l’examen et explique le résultat",
+         "A second test is usually needed to confirm. Your doctor chooses the test and explains the result",
+         (("NIDDK_A1C_EN", "Any test used to diagnose diabetes requires confirmation with a second measurement, unless there are clear symptoms of diabetes."),))),
+    "diabetes_heart": (
+        ("Avec le temps, une glycémie élevée peut abîmer les vaisseaux sanguins et les nerfs qui contrôlent le cœur. Cela peut provoquer une maladie du cœur",
+         "Over time, high blood glucose can damage the blood vessels and the nerves that control the heart. This can lead to heart disease",
+         (("NIDDK_HEART", "High blood glucose from diabetes can damage your blood vessels and the nerves that control your heart and blood vessels. Over time, this damage can lead to heart disease."),)),
+        ("Les adultes diabétiques ont presque deux fois plus de risque de maladie du cœur ou d’AVC que les autres",
+         "Adults with diabetes are nearly twice as likely to have heart disease or stroke as other adults",
+         (("NIDDK_HEART", "Adults with diabetes are nearly twice as likely to have heart disease or stroke as adults without diabetes."),)),
+        ("On peut réduire ce risque : surveiller sa glycémie, sa tension et son cholestérol, et ne pas fumer",
+         "This risk can be lowered: manage blood glucose, blood pressure and cholesterol, and do not smoke",
+         (("NIDDK_HEART", "you can protect your heart and health by managing your blood glucose, also called blood sugar. You can also protect yourself by controlling your high blood pressure and high cholesterol. If you smoke, get help to stop."),)),
+        ("Demandez à votre médecin quel est votre risque. En cas de douleur dans la poitrine, appelez le 141 ou le 15.",
+         "Ask your doctor what your own risk is. If you have chest pain, call 141 or 15 in Morocco.", ())),
+    "diabetic_kidney": (
+        ("La maladie rénale diabétique est une maladie des reins causée par le diabète. Elle touche environ 1 adulte diabétique sur 3",
+         "Diabetic kidney disease is a kidney disease caused by diabetes. It affects about 1 in 3 adults with diabetes",
+         (("NIDDK_KIDNEY_EN", "Diabetic kidney disease is a type of kidney disease caused by diabetes."),
+          ("NIDDK_KIDNEY_EN", "About 1 out of 3 adults with diabetes has kidney disease."))),
+        ("Une glycémie élevée peut abîmer les vaisseaux sanguins des reins. Les reins filtrent alors moins bien le sang",
+         "High blood glucose can damage the blood vessels in the kidneys. The kidneys then filter the blood less well",
+         (("NIDDK_KIDNEY_EN", "can damage the blood vessels in your kidneys. When the blood vessels are damaged, they don’t work as well."),
+          ("NIDDK_KIDNEY_EN", "The main job of the kidneys is to filter wastes and extra water out of your blood"))),
+        ("Le plus souvent, on ne sent rien. Seuls des examens de sang et d’urine permettent de le savoir",
+         "Most people feel nothing. Only blood and urine tests can show it",
+         (("NIDDK_KIDNEY_EN", "Most people with diabetic kidney disease do not have symptoms. The only way to know if you have diabetic kidney disease is to get your kidneys checked."),
+          ("NIDDK_KIDNEY_EN", "Health care professionals use blood and urine tests to check for diabetic kidney disease."))),
+        ("Atteindre ses objectifs de glycémie et de tension aide à protéger les reins. Demandez à votre médecin quand les faire contrôler",
+         "Reaching your blood glucose and blood pressure goals helps protect the kidneys. Ask your doctor when to have them checked",
+         (("NIDDK_KIDNEY_EN", "The best way to slow or prevent diabetes-related kidney disease is to try to reach your blood glucose and blood pressure goals."),))),
+    "neuropathy_types": (
+        ("La neuropathie diabétique est une atteinte des nerfs causée par le diabète. Il en existe quatre types",
+         "Diabetic neuropathy is nerve damage caused by diabetes. There are four types",
+         (("NIDDK_NERVES", "Diabetic neuropathy is nerve damage that is caused by diabetes."),)),
+        ("Périphérique : elle touche surtout les pieds et les jambes, parfois les mains et les bras. Elle est très fréquente",
+         "Peripheral: it mostly affects the feet and legs, sometimes the hands and arms. It is very common",
+         (("NIDDK_NERVES", "Peripheral neuropathy is a type of nerve damage that typically affects the feet and legs and sometimes affects the hands and arms. This type of neuropathy is very common."),)),
+        ("Autonome : elle touche les nerfs des organes internes, comme le cœur, la digestion ou la vessie",
+         "Autonomic: it affects the nerves of the internal organs, such as the heart, digestion or bladder",
+         (("NIDDK_NERVES", "Autonomic neuropathy is damage to nerves that control your internal organs, leading to problems with your heart rate and blood pressure, digestive system, bladder"),)),
+        ("Focale : elle touche un seul nerf, souvent à la main, à la tête, au tronc ou à la jambe",
+         "Focal: it affects a single nerve, often in the hand, head, torso or leg",
+         (("NIDDK_NERVES", "Focal neuropathies are conditions in which you typically have damage to single nerves, most often in your hand, head, torso, or leg."),)),
+        ("Proximale : elle est rare et touche la hanche, la fesse ou la cuisse",
+         "Proximal: it is rare and affects the hip, buttock or thigh",
+         (("NIDDK_NERVES", "Proximal neuropathy is a rare and disabling type of nerve damage in your hip, buttock, or thigh."),)),
+        ("Parlez à votre médecin de toute douleur, perte de sensation ou plaie aux pieds.",
+         "Tell your doctor about any pain, loss of feeling or sore on your feet.", ())),
+    "stroke_signs": (
+        ("Si un de ces signes apparaît soudainement, appelez tout de suite le 141 ou le 15. N’attendez pas que cela passe.",
+         "If one of these signs appears suddenly, call 141 or 15 in Morocco right away. Do not wait for it to pass.", ()),
+        ("Une faiblesse ou un engourdissement du visage, d’un bras ou d’une jambe, d’un seul côté du corps",
+         "Weakness or numbness of the face, an arm or a leg, on one side of the body",
+         (("NIDDK_HEART", "weakness or numbness of your face, arm, or leg on one side of your body"),)),
+        ("Une confusion, ou du mal à parler ou à comprendre", "Confusion, or trouble talking or understanding",
+         (("NIDDK_HEART", "confusion, or trouble talking or understanding"),)),
+        ("Des vertiges, une perte d’équilibre ou du mal à marcher", "Dizziness, loss of balance or trouble walking",
+         (("NIDDK_HEART", "dizziness, loss of balance, or trouble walking"),)),
+        ("Du mal à voir d’un œil ou des deux yeux", "Trouble seeing out of one or both eyes",
+         (("NIDDK_HEART", "trouble seeing out of one or both eyes"),)),
+        ("Un mal de tête soudain et très fort", "A sudden, severe headache", (("NIDDK_HEART", "sudden, severe headache"),)),
+        ("Un traitement rapide est plus efficace", "Treatment works best when given right away",
+         (("NIDDK_HEART", "Treatment works best when given right away."),))),
 }
+
+_MEAL = {lang: _QUESTIONS["after_meal_180"][lang][0][1] for lang in ("fr", "en")}
+_QUESTIONS.update({
+    "after_meal_high": {
+        "fr": ((r"\babove180\b", _MEAL["fr"]),
+               "glycemie sucre taux deux 2 2h heures trop eleve elevee haut haute grave fete sans autre autres aucun symptome symptomes que faire dois " + _NORMAL["fr"]),
+        "en": ((r"\babove180\b", _MEAL["en"]),
+               "blood sugar glucose level two 2 hours too high have bad big no other without symptoms should " + _NORMAL["en"])},
+    "a1c_seven": {
+        "fr": ((r"\b(?:hba1c|hb a1c|a1c|hemoglobine glyquee)\b", r"\b7(?: 0)?\b(?! \d)"),
+               "veut dire signifie bien bon bonne trop eleve elevee haut haute grave pour cent resultat " + _NORMAL["fr"]),
+        "en": ((r"\b(?:hba1c|hb a1c|a1c|hemoglobin a1c)\b", r"\b7(?: 0)?\b(?! \d)"),
+               "mean means of good bad high too percent result level have " + _NORMAL["en"])},
+    "diabetes_causes": {
+        "fr": ((r"\b(?:causes? (?:principales? )?(?:du|des?) (?:type \d )?diabetes?|qu est ce qui (?:cause|provoque|donne) (?:le |un )?diabete|(?:a cause de|du a) quoi|pourquoi (?:devient on|on devient|a t on|on a|attrape t on|on attrape))\b",
+                r"\bdiabet(?:es?|iques?)\b"),
+               "type types 1 2 principales sont peux tu expliquer explique moi"),
+        "en": ((r"\b(?:what causes|causes? of|caused by|why do (?:people|we|you) (?:get|have|develop))\b", r"\bdiabetes\b"),
+               "type types 1 2 main can you explain me tell people")},
+    "diabetes_tests": {
+        "fr": ((r"\b(?:diagnostiquer|diagnostic|diagnostique(?: t)? on|est il diagnostique|depister|depistage|depiste(?: t)? on|savoir si|detecter)\b",
+                r"\b(?:pre ?)?diabet(?:e|ique)\b", r"\b(?:comment|quels?|quelles?|examens?|tests?|analyses?)\b"),
+               "examen examens test tests analyse analyses sang prise permettent permet pour faire faut il on peut peux puis utilise utilises prediabete type 1 2 ai suis"),
+        "en": ((r"\b(?:diagnos(?:e|ed|ing|is)|know if|find out if|detect(?:ed)?|screen(?:ed|ing)?)\b",
+                r"\b(?:pre ?)?diabet(?:es|ic)\b", r"\b(?:how|what|which)\b"),
+               "test tests blood exam exams used use can doctors you prediabetes type 1 2 have if need")},
+    "diabetes_heart": {
+        "fr": ((r"\b(?:coeur|cardiaques?|cardio ?vasculaires?)\b", r"\bdiabet(?:e|iques?)\b",
+                r"\b(?:liens?|relation|rapport|risques?|affecte(?: t il)?|affecter|abime(?: t il)?|abimer|effets?|consequences?|pourquoi|dangereux|mauvais|touche(?: t il)?|toucher)\b"),
+               "existe t il entre maladie maladies probleme problemes peut comment pour plus chez personnes a type 1 2 augmente"),
+        "en": ((r"\b(?:hearts?|cardiovascular)\b", r"\bdiabet(?:es|ics?)\b",
+                r"\b(?:links?|linked|relationship|connection|connected|risks?|affects?|damages?|effects?|why|bad)\b"),
+               "how between disease diseases problem problems can there for people increase have type 1 2 you your cause")},
+    "diabetic_kidney": {
+        "fr": ((r"\b(?:maladies? (?:renales?|des reins)|nephropathies?|atteintes? renales?|reins?)\b", r"\bdiabet(?:e|iques?)\b",
+                r"\b(?:qu est ce|c est quoi|definition|explique|expliquer|abime(?: t il)?|abimer|affecte(?: t il)?|affecter|endommage(?: t il)?|endommager|touche(?: t il)?|toucher)\b"),
+               "comment peut il t peux tu moi que liee au du pourquoi chronique type 1 2"),
+        "en": ((r"\b(?:kidneys?|nephropathy)\b", r"\bdiabet(?:es|ic)\b", r"\b(?:what (?:is|s)|explain|affects?|damages?|harms?|hurts?)\b"),
+               "how can disease chronic related me you why cause type 1 2")},
+    "neuropathy_types": {
+        "fr": ((r"\b(?:neuropathies?|(?:atteintes?|lesions?) (?:des nerfs|nerveuses?))\b", r"\b(?:types|formes|sortes|qu est ce|c est quoi|definition)\b"),
+               "diabete diabetique diabetiques differents differentes existe t il principaux que liees"),
+        "en": ((r"\b(?:neuropath(?:y|ies)|nerve damage)\b", r"\b(?:types|kinds|forms|what (?:is|s))\b"),
+               "diabetes diabetic different main there from")},
+    "stroke_signs": {
+        "fr": ((r"\b(?:avc|accident vasculaire cerebral|attaque cerebrale)\b", r"\b(?:signes|symptomes|reconnaitre|reconnait on)\b"),
+               "comment peuvent peut on signaler alerte alertent doivent alerter premiers principaux faire chez une personne personnes diabete diabetique diabetiques pour avant"),
+        "en": ((r"\bstrokes?\b", r"\b(?:signs|symptoms|recogni[sz]e|spot)\b"),
+               "how can you warning first main person people diabetes diabetic someone with if having has")},
+})
 
 
 def _text(question):
     q = re.sub(r"\bglp[- ]?1", "glp1", re.sub(r"\bi?-?sglt[- ]?2", "sglt2", normalize(question)))
     # 180 mg/dL and 1.8 g/L are the same value. Any other unit stays an unknown word.
     q = re.sub(r"(?<![\d.,])(?:180(?: ?mg ?/ ?dl)?|1[.,]80?(?: ?g ?/ ?l)?)(?![\d/]|[.,]\d)", " 180 ", q)
+    # From 181 to 299 mg/dL, or the same in g/L with its unit: 2.6 alone could be a very low value in mmol/L.
+    q = re.sub(r"(?<![\d.,])(?:(?:18[1-9]|19\d|2\d\d)(?: ?mg ?/ ?dl)?|(?:1[.,](?:8[1-9]|9\d?)|2[.,]\d\d?) ?g ?/ ?l)(?![\d/]|[.,]\d)", " above180 ", q)
     return " ".join(re.findall(r"[a-z0-9]+", q))
 
 

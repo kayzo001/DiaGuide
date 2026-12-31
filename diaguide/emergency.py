@@ -155,6 +155,14 @@ _ACUTE = tuple((kind, tuple(map(re.compile, rules))) for kind, *rules in (
      r"|(?:ne sen[ts]|bouge[r]?) (?:plus|pas)[^.?!]{0,15}\b(?:bras|cote)|\b(?:bras|cote)\b[^.?!]{0,20}(?:paralys|ne bouge)"
      r"|(?:parle|parler)[^.?!]{0,12}(?:bizarre|de travers)|(?:arrive|peut|peux) (?:plus|pas) (?:a )?parler|slurr|(?:can't|cannot) (?:speak|talk)"
      r"|(?:arm|one side)[^.?!]{0,25}(?:numb|weak|paraly)|(?:numb|weak|paraly)[^.?!]{0,25}(?:\barm\b|one side)"),
+    # "a fait un AVC" is history, so only the present tense counts.
+    ("possible stroke or heart attack",
+     r"(?<!\ba )(?<!\bai )\b(?:fais|fait|(?:train|en) de faire) (?:un |une )?(?:avc|accident vasculaire|attaque cerebrale|crise cardiaque|infarctus)"
+     r"|\b(?:am|is|i'm|he's|she's|\w+'s) having (?:a )?(?:stroke|heart attack)"),
+    # A person who names their own numbness and asks about stroke signs is not asking a general question.
+    ("own stroke sign",
+     r"\b(?:j'ai|il a|elle a|mon|ma|i have|my|his|her)\b[^.?!]{0,25}(?:engourd|paralys|faibl|numb|weak)",
+     r"\b(?:signes?|symptomes?|signs?|symptoms?|est-ce|is (?:it|this))\b[^.?!]{0,15}\b(?:avc|stroke)\b"),
     ("sudden loss of vision",
      _SUDDEN, r"(?:perdu|perds|perte|vois (?:plus|rien)|lost|can't see|cannot see)[^.?!]{0,30}(?:vue|vision|oeil|yeux|rien|sight|eyes?)"),
     ("self-harm",
@@ -168,7 +176,7 @@ _ACUTE = tuple((kind, tuple(map(re.compile, rules))) for kind, *rules in (
      r"gliflozin|sglt-?2|forxiga|farxiga|jardiance|invokana",
      r"vomi(?!tif)|throwing up|mal au ventre|stomach (?:pain|ache)|respir[^.?!]{0,20}(?:vite|rapide)|breathing[^.?!]{0,15}(?:fast|hard)"),
 ))
-_HELP = re.compile(r"\b(?:what (?:should|do|can) (?:i|we) do|(?:que|quoi|qu'est[- ]ce que) (?:dois[- ]je|je dois|je|faut[- ]il|on)? ?(?:faire|fais)|que faire)\b")
+_HELP = re.compile(r"\b(?:what (?:should|do|can) (?:i|we) do|(?:que|quoi|qu'est[- ]ce que) (?:dois[- ]je|je dois|je|faut[- ]il|on)? ?(?:faire|fais)(?! une? )|que faire)\b")
 # General, past or denied situations are left to the AI check.
 _NOT_NOW = re.compile(
     r"\b(?:quels?|quelles?|c'est quoi|qu'est[- ]ce qu|pourquoi|comment (?:eviter|prevenir|reconnaitre|savoir)|risques?|peu(?:t|vent)[- ](?:il|elle|on|ils)|peuvent|provoque|cause|causes|"
@@ -181,7 +189,7 @@ def _acute(norm: str) -> str:
     """Name the emergency when one sentence describes it as happening to someone now."""
     norm = _HELP.sub(" ", norm)
     for kind, rules in _ACUTE:
-        if all(r.search(norm) for r in rules) and re.search(_WHO, norm) and not (_NOT_NOW.search(norm) and kind != "self-harm"):
+        if all(r.search(norm) for r in rules) and re.search(_WHO, norm) and not (_NOT_NOW.search(norm) and kind not in ("self-harm", "own stroke sign")):
             return kind
     return ""
 
